@@ -5,6 +5,8 @@ from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from usuarios.models import Rol, Usuario
@@ -19,9 +21,9 @@ from .consultas import (
     propiedades_de_baja,
     propiedades_visibles,
 )
-from .forms import EditarPropiedadForm, PropiedadForm
+from .forms import CambioTitularForm, EditarPropiedadForm, PropiedadForm
 from .models import EstadoPropiedad, TipoPropiedad
-from .servicios import dar_de_baja, eliminar_propiedad, registrar_propiedad
+from .servicios import cambiar_titularidad, dar_de_baja, eliminar_propiedad, registrar_propiedad
 
 VISTAS = ("tabla", "tarjetas")
 POR_PAGINA = 12
@@ -131,7 +133,11 @@ def _contexto_ficha(request, propiedad, **extra):
         "contrato_vigente": contrato_vigente(propiedad) if activa and motivos else None,
         "pestana": request.GET.get("pestana") if request.GET.get("pestana") in ("general", "titularidad") else "general",
         "form_editar": EditarPropiedadForm(instance=propiedad, usuario=request.user) if activa else None,
+        "puede_cambiar_titular": activa and request.user.rol == Rol.ADMINISTRADOR and propiedad.titularidad_vigente,
+        "hoy": timezone.localdate(),
     }
+    if contexto["puede_cambiar_titular"]:
+        contexto["form_titular"] = CambioTitularForm(saliente=contexto["titular"].propietario)
     contexto.update(extra)
     return contexto
 
@@ -192,3 +198,34 @@ def baja(request, codigo):
     dar_de_baja(propiedad, request.user)
     messages.success(request, f"La propiedad {propiedad.codigo} se dio de baja. Su historial sigue disponible para consulta.")
     return redirect("propiedades:listado")
+
+
+@login_required
+def cambiar_titular(request, codigo):
+    """Cambio de titularidad inmediato, solo Administrador (RF-14, RF-15, RF-16, RF-30)."""
+    if request.user.rol != Rol.ADMINISTRADOR:
+        raise PermissionDenied("Solo el Administrador puede cambiar la titularidad.")
+    propiedad = _propiedad_de_la_ficha(request, codigo)
+    _exigir_activa(propiedad)
+    saliente = propiedad.titularidad_vigente
+    if request.method != "POST":
+        return render(request, "propiedades/ficha.html", _contexto_ficha(request, propiedad, ventana="titular"))
+    form = CambioTitularForm(request.POST, saliente=saliente.propietario)
+    if not form.is_valid():
+        return render(
+            request, "propiedades/ficha.html", _contexto_ficha(request, propiedad, form_titular=form, ventana="titular")
+        )
+    entrante = form.cleaned_data["titular"]
+    if request.POST.get("paso") == "revisar":
+        return render(
+            request,
+            "propiedades/ficha.html",
+            _contexto_ficha(request, propiedad, form_titular=form, ventana="confirmar_titular", entrante=entrante),
+        )
+    cambiar_titularidad(propiedad, entrante, request.user)
+    messages.success(
+        request,
+        f"{entrante.get_full_name()} es desde hoy el titular de {propiedad.codigo}. "
+        f"{saliente.propietario.get_full_name()} ya no la verá en «Mis propiedades».",
+    )
+    return redirect(f"{reverse('propiedades:ficha', args=[propiedad.codigo])}?pestana=titularidad")

@@ -92,3 +92,22 @@ class EditarPropiedadForm(PropiedadForm):
         super().__init__(*args, usuario=usuario, **kwargs)
         del self.fields["tipo"]
         self.fields.pop("titular", None)
+
+
+class CambioTitularForm(forms.Form):
+    """Titular entrante (RF-14): un Propietario con cuenta activa, distinto del titular saliente."""
+
+    titular = TitularChoiceField(
+        label="Nuevo titular (propietario registrado)",
+        queryset=Usuario.objects.none(),
+        empty_label="Selecciona un propietario",
+        error_messages={"required": "Selecciona al titular entrante.", "invalid_choice": "Selecciona un propietario válido."},
+    )
+
+    def __init__(self, *args, saliente, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["titular"].queryset = (
+            Usuario.objects.filter(rol=Rol.PROPIETARIO, is_active=True)
+            .exclude(pk=saliente.pk)
+            .order_by("first_name", "last_name")
+        )

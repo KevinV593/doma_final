@@ -20,6 +20,12 @@
   </div>
   {% if activa %}
   <div class="d-flex flex-wrap gap-2">
+    {% if puede_cambiar_titular %}
+    <button type="button" class="btn btn-doma-secundario" data-bs-toggle="modal" data-bs-target="#ventana-titular">
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="btn-doma__icono"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 8h5M19 5l3 3-3 3"/></svg>
+      Cambiar titular
+    </button>
+    {% endif %}
     <button type="button" class="btn btn-doma-secundario" data-bs-toggle="modal" data-bs-target="#ventana-editar">
       <svg viewBox="0 0 24 24" aria-hidden="true" class="btn-doma__icono"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>
       Editar
@@ -102,6 +108,7 @@
 </div>
 
 {% if activa %}
+  {% if puede_cambiar_titular %}{% include "propiedades/_ventana_titular.html" %}{% endif %}
   {% include "propiedades/_ventana_editar.html" with form=form_editar %}
   {% if se_puede_eliminar %}
     {% include "propiedades/_ventana_eliminar.html" %}
@@ -142,6 +149,20 @@
     const interruptor = document.querySelector("[data-es-unidad]");
     const bloque = document.querySelector("[data-identificador]");
     if (interruptor) { interruptor.addEventListener("change", function () { bloque.hidden = !interruptor.checked; }); }
+    {% if ventana == "titular" %}bootstrap.Modal.getOrCreateInstance(document.getElementById("ventana-titular")).show();{% endif %}
+    const confirmarTitular = document.getElementById("ventana-confirmar-titular");
+    if (confirmarTitular) {
+      const modal = bootstrap.Modal.getOrCreateInstance(confirmarTitular);
+      modal.show();
+      document.querySelectorAll("[data-volver-titular]").forEach(function (boton) {
+        boton.addEventListener("click", function () {
+          confirmarTitular.addEventListener("hidden.bs.modal", function () {
+            bootstrap.Modal.getOrCreateInstance(document.getElementById("ventana-titular")).show();
+          }, { once: true });
+          modal.hide();
+        });
+      });
+    }
     {% if ventana == "editar" %}bootstrap.Modal.getOrCreateInstance(document.getElementById("ventana-editar")).show();{% endif %}
     {% if recien_registrada %}bootstrap.Modal.getOrCreateInstance(document.getElementById("confirmacion-alta")).show();{% endif %}
   })();
