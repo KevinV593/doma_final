@@ -138,16 +138,30 @@
     inicio.addEventListener("input", calcularFin);
     plazo.addEventListener("input", calcularFin);
     aplicarModalidad();
-    // Tipo de contraparte: sugerencias de las registradas de ese tipo (RF-32).
-    const contraparte = document.getElementById("id_contraparte");
-    const etiqueta = document.querySelector("[data-etiqueta-contraparte]");
-    document.querySelectorAll("[data-tipo-contraparte]").forEach(function (radio) {
-      radio.addEventListener("change", function () {
-        const externo = radio.value === "administrador_externo";
-        contraparte.setAttribute("list", externo ? "lista-administradores" : "lista-inquilinos");
-        etiqueta.firstChild.textContent = (externo ? "Administrador externo" : "Inquilino") + " ";
+    // Contraparte: lista de las registradas del tipo elegido o nombre de una nueva (RF-32).
+    const nueva = document.querySelector("[data-nueva-contraparte]");
+    const etiquetaNueva = document.querySelector("[data-etiqueta-nueva]");
+    function tipoElegido() {
+      const marcado = document.querySelector("[data-tipo-contraparte]:checked");
+      return marcado ? marcado.value : "inquilino";
+    }
+    function aplicarContraparte() {
+      const tipo = tipoElegido();
+      let lista = null;
+      document.querySelectorAll("[data-registradas]").forEach(function (bloque) {
+        bloque.hidden = bloque.dataset.registradas !== tipo;
+        if (!bloque.hidden) { lista = bloque.querySelector("select"); }
+      });
+      nueva.hidden = !lista || lista.value !== "nueva";
+      etiquetaNueva.textContent = tipo === "administrador_externo" ? "del nuevo administrador externo" : "del nuevo inquilino";
+    }
+    document.querySelectorAll("[data-tipo-contraparte], [data-select-contraparte]").forEach(function (control) {
+      control.addEventListener("change", function () {
+        aplicarContraparte();
+        if (control.matches("[data-select-contraparte]") && control.value === "nueva") { document.getElementById("id_contraparte").focus(); }
       });
     });
+    if (nueva) { aplicarContraparte(); }
     // Nombre del PDF elegido.
     document.querySelectorAll("[data-archivo-pdf]").forEach(function (entrada) {
       entrada.addEventListener("change", function () {

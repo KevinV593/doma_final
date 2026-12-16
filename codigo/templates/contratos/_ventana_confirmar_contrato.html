@@ -16,7 +16,7 @@
         <dl class="descripciones">
           <div><dt>Propiedad</dt><dd>{{ propiedad.codigo }}{% if propiedad.identificador_unidad %} · {{ propiedad.identificador_unidad }}{% endif %}<small>{{ propiedad.direccion }}</small></dd></div>
           <div><dt>Modalidad</dt><dd>{{ modalidad_texto }}</dd></div>
-          <div><dt>{{ tipo_texto }}</dt><dd>{{ resumen.contraparte }}</dd></div>
+          <div><dt>{{ tipo_texto }}</dt><dd>{{ resumen.contraparte }}<small>{% if resumen.contraparte_nueva %}Se registrará como nuevo, sin cuenta de acceso.{% else %}Ya registrado: se reutiliza.{% endif %}</small></dd></div>
           <div><dt>Vigencia</dt><dd>{{ resumen.fecha_inicio|date:"d/m/Y" }} – {% if resumen.fecha_fin %}{{ resumen.fecha_fin|date:"d/m/Y" }}{% else %}sin vencimiento{% endif %}</dd></div>
           {% if resumen.modalidad == "anticresis" %}
           <div><dt>Anticresis</dt><dd>USD {{ resumen.monto_anticresis|floatformat:"2g" }} · {{ resumen.plazo_meses }} mes{{ resumen.plazo_meses|pluralize:"es" }}</dd></div>

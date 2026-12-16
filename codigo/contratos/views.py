@@ -15,7 +15,7 @@ from propiedades.models import EstadoPropiedad
 from usuarios.models import Rol
 
 from .forms import ContratoForm, VersionForm
-from .models import AdministradorExterno, Contrato, Entrega, Inquilino, Modalidad, TipoContraparte, VersionContrato
+from .models import Contrato, Entrega, Modalidad, TipoContraparte, VersionContrato
 from .servicios import (
     EstadoContrato,
     bienes_actuales,
@@ -71,8 +71,6 @@ def _pagina(request, propiedad, **extra):
         "hoy": hoy,
         "bienes": list(bienes_actuales(propiedad)),
         "modalidades": Modalidad,
-        "inquilinos": Inquilino.objects.order_by("nombre").values_list("nombre", flat=True),
-        "administradores": AdministradorExterno.objects.order_by("nombre").values_list("nombre", flat=True),
         "form_contrato": ContratoForm(propiedad=propiedad, initial={"tipo_contraparte": TipoContraparte.INQUILINO}),
         "contrato_editado": None,
         "form_version": None,

@@ -32,6 +32,8 @@ class ContratosVistaBase(PruebaBase):
         datos = {
             "modalidad": "renta_fija",
             "tipo_contraparte": "inquilino",
+            "inquilino_registrado": "nueva",
+            "administrador_registrado": "",
             "contraparte": "  Camila   Valencia ",
             "fecha_inicio": "2026-08-01",
             "fecha_fin": "2027-07-31",
@@ -92,11 +94,44 @@ class RegistrarContratoTests(ContratosVistaBase):
         self.assertEqual(Contrato.objects.get().inquilino.nombre, "Camila Valencia")
 
     def test_administrador_externo_se_registra_en_su_tabla(self):
-        self.client.post(self.u("registrar"), self.datos(tipo_contraparte="administrador_externo", contraparte="Gestora Andina"))
+        self.client.post(self.u("registrar"), self.datos(tipo_contraparte="administrador_externo", administrador_registrado="nueva", contraparte="Gestora Andina"))
         contrato = Contrato.objects.get()
         self.assertEqual(contrato.administrador_externo.nombre, "Gestora Andina")
         self.assertIsNone(contrato.inquilino)
         self.assertEqual(AdministradorExterno.objects.count(), 1)
+
+    def test_administrador_registrado_aparece_en_otra_propiedad_y_se_elige(self):
+        self.client.post(self.u("registrar"), self.datos(tipo_contraparte="administrador_externo", administrador_registrado="nueva", contraparte="Gestora Andina"))
+        gestora = AdministradorExterno.objects.get()
+        otra = crear_propiedad(self.admin, self.duenio)
+        url = reverse("contratos:listado", args=[otra.codigo])
+        r = self.client.get(url + "?nuevo=1")
+        self.assertContains(r, f'<option value="{gestora.pk}">Gestora Andina</option>', html=True)
+        r = self.client.post(
+            reverse("contratos:registrar", args=[otra.codigo]),
+            self.datos(tipo_contraparte="administrador_externo", administrador_registrado=str(gestora.pk), contraparte=""),
+        )
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(Contrato.objects.get(propiedad=otra).administrador_externo, gestora)
+        self.assertEqual(AdministradorExterno.objects.count(), 1)
+
+    def test_inquilino_registrado_se_elige_de_la_lista(self):
+        camila = Inquilino.obtener_o_crear("Camila Valencia")[0]
+        r = self.client.get(self.u("listado") + "?nuevo=1")
+        self.assertContains(r, f'<option value="{camila.pk}">Camila Valencia</option>', html=True)
+        self.client.post(self.u("registrar"), self.datos(inquilino_registrado=str(camila.pk), contraparte=""))
+        self.assertEqual(Contrato.objects.get().inquilino, camila)
+
+    def test_sin_elegir_contraparte_se_pide_seleccionar(self):
+        Inquilino.obtener_o_crear("Camila Valencia")
+        r = self.client.post(self.u("registrar"), self.datos(inquilino_registrado="", contraparte="Otra"))
+        self.assertContains(r, "Selecciona un inquilino registrado o elige «Registrar uno nuevo».")
+        self.assertEqual(Contrato.objects.count(), 0)
+
+    def test_lista_del_otro_tipo_no_interfiere(self):
+        r = self.client.post(self.u("registrar"), self.datos(administrador_registrado="999"))
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(Contrato.objects.get().inquilino.nombre, "Camila Valencia")
 
     def test_anticresis_calcula_la_fecha_de_fin(self):
         self.client.post(self.u("registrar"), self.datos(
@@ -133,7 +168,7 @@ class RegistrarContratoTests(ContratosVistaBase):
 
     def test_pdf_valido_se_conserva_si_otro_campo_falla(self):
         r = self.client.post(self.u("registrar"), self.datos(contraparte=""))
-        self.assertContains(r, "Selecciona una contraparte registrada o escribe un nombre nuevo.")
+        self.assertContains(r, "Escribe el nombre del nuevo inquilino.")
         self.assertContains(r, "Adjunto. Elige otro archivo solo si quieres reemplazarlo.")
         token = r.context["adjunto_contrato"]["token"]
         datos = self.datos()

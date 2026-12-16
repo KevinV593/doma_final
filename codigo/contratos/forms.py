@@ -3,7 +3,7 @@ from django.db.models import Max
 
 from comun.archivos import validar_pdf
 
-from .models import Entrega, Modalidad, TipoContraparte
+from .models import AdministradorExterno, Entrega, Inquilino, Modalidad, TipoContraparte, normalizar_nombre
 from .servicios import (
     MENSAJE_SUPERPOSICION,
     bienes_actuales,
@@ -67,11 +67,11 @@ class ContratoForm(_FormularioConPdf):
         widget=forms.RadioSelect,
         error_messages={"required": "Elige si la contraparte es un inquilino o un administrador externo."},
     )
-    contraparte = forms.CharField(
-        label="Nombre de la contraparte",
-        max_length=150,
-        error_messages={"required": "Selecciona una contraparte registrada o escribe un nombre nuevo."},
-    )
+    # Las contrapartes se reutilizan entre contratos y propiedades (RF-32): se elige una registrada del tipo
+    # indicado o se escribe el nombre de una nueva.
+    inquilino_registrado = forms.ChoiceField(label="Inquilino", required=False)
+    administrador_registrado = forms.ChoiceField(label="Administrador externo", required=False)
+    contraparte = forms.CharField(label="Nombre", max_length=150, required=False)
     fecha_inicio = forms.DateField(
         label="Fecha de inicio", error_messages={"required": "Ingresa la fecha de inicio.", "invalid": "Fecha no válida."}
     )
@@ -86,11 +86,73 @@ class ContratoForm(_FormularioConPdf):
         label="Plazo", required=False, error_messages={"invalid": "Ingresa un número entero de meses."}
     )
 
+    NUEVA = "nueva"
+    REGISTRADAS = {
+        TipoContraparte.INQUILINO: ("inquilino_registrado", Inquilino, "un inquilino", "del nuevo inquilino"),
+        TipoContraparte.ADMINISTRADOR_EXTERNO: (
+            "administrador_registrado", AdministradorExterno, "un administrador externo", "del nuevo administrador externo",
+        ),
+    }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for campo, modelo, texto, _ in self.REGISTRADAS.values():
+            opciones = [(str(pk), nombre) for pk, nombre in modelo.objects.order_by("nombre").values_list("pk", "nombre")]
+            self.fields[campo].choices = [("", f"Selecciona {texto}"), *opciones, (self.NUEVA, "+ Registrar uno nuevo")]
+            self.fields[campo].error_messages["invalid_choice"] = "La contraparte elegida ya no está registrada."
+            # Sin registradas de ese tipo, el formulario parte directamente de «nuevo».
+            if not opciones and not self.is_bound:
+                self.initial.setdefault(campo, self.NUEVA)
+
+    # Apoyo para la plantilla: qué lista y qué campo de nombre se ven al abrir la ventana.
+    @property
+    def es_externo(self):
+        return self["tipo_contraparte"].value() == TipoContraparte.ADMINISTRADOR_EXTERNO
+
+    @property
+    def contraparte_campos(self):
+        return [(self[campo], tipo.value) for tipo, (campo, *_) in self.REGISTRADAS.items()]
+
+    @property
+    def muestra_nueva(self):
+        tipo = TipoContraparte.ADMINISTRADOR_EXTERNO if self.es_externo else TipoContraparte.INQUILINO
+        elegido = self[self.REGISTRADAS[tipo][0]].value()
+        return elegido == self.NUEVA
+
     def clean_contraparte(self):
         return " ".join(self.cleaned_data["contraparte"].split())
 
+    def _limpiar_contraparte(self, datos):
+        tipo = datos.get("tipo_contraparte")
+        if tipo not in self.REGISTRADAS:
+            return
+        campo, modelo, texto, del_nuevo = self.REGISTRADAS[tipo]
+        # La lista del otro tipo no se usa: no debe impedir el registro.
+        for otro, *_ in self.REGISTRADAS.values():
+            if otro != campo:
+                self.errors.pop(otro, None)
+        if campo in self.errors:
+            return
+        elegido = datos.get(campo)
+        nombre = datos.get("contraparte")
+        datos["contraparte_nueva"] = False
+        if elegido and elegido != self.NUEVA:
+            datos["contraparte"] = modelo.objects.get(pk=elegido).nombre
+        elif elegido == self.NUEVA and nombre:
+            # Si el nombre coincide con una registrada del mismo tipo, se reutiliza esa (RF-32).
+            existente = modelo.objects.filter(nombre_normalizado=normalizar_nombre(nombre)).first()
+            if existente:
+                datos["contraparte"] = existente.nombre
+            else:
+                datos["contraparte_nueva"] = True
+        elif elegido == self.NUEVA:
+            self.add_error("contraparte", f"Escribe el nombre {del_nuevo}.")
+        else:
+            self.add_error(campo, f"Selecciona {texto} registrado o elige «Registrar uno nuevo».")
+
     def clean(self):
         datos = super().clean()
+        self._limpiar_contraparte(datos)
         inicio = datos.get("fecha_inicio")
         if datos.get("modalidad") == Modalidad.ANTICRESIS:
             monto, plazo = datos.get("monto_anticresis"), datos.get("plazo_meses")

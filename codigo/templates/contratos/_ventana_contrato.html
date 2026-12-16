@@ -44,19 +44,30 @@
                 {% for error in f.tipo_contraparte.errors %}<div class="campo-error">{{ error }}</div>{% endfor %}
               </fieldset>
             </div>
-            <div class="col-12">
+            {% with externo=f.es_externo %}
+            {% for campo, tipo in f.contraparte_campos %}
+            <div class="col-md-6" data-registradas="{{ tipo }}"{% if externo and tipo == "inquilino" or not externo and tipo == "administrador_externo" %} hidden{% endif %}>
               <div class="campo">
-                <label for="id_contraparte" class="campo__etiqueta" data-etiqueta-contraparte>{% if f.tipo_contraparte.value == "administrador_externo" %}Administrador externo{% else %}Inquilino{% endif %} <span class="campo__obligatorio">*</span></label>
-                <input type="text" name="contraparte" id="id_contraparte" maxlength="150" autocomplete="off"
-                       list="{% if f.tipo_contraparte.value == 'administrador_externo' %}lista-administradores{% else %}lista-inquilinos{% endif %}"
-                       value="{{ f.contraparte.value|default_if_none:'' }}" placeholder="Busca una registrada o escribe un nombre nuevo"
-                       class="form-control campo__control{% if f.contraparte.errors %} is-invalid{% endif %}">
-                <datalist id="lista-inquilinos">{% for n in inquilinos %}<option value="{{ n }}">{% endfor %}</datalist>
-                <datalist id="lista-administradores">{% for n in administradores %}<option value="{{ n }}">{% endfor %}</datalist>
-                {% for error in f.contraparte.errors %}<div class="campo-error">{{ error }}</div>{% endfor %}
-                <div class="campo__ayuda">Si el nombre no coincide con uno registrado del mismo tipo, se registra sin cuenta de acceso.</div>
+                <label for="{{ campo.id_for_label }}" class="campo__etiqueta">{{ campo.label }} <span class="campo__obligatorio">*</span></label>
+                <select name="{{ campo.html_name }}" id="{{ campo.id_for_label }}" class="form-select campo__control{% if campo.errors %} is-invalid{% endif %}" data-select-contraparte>
+                  {% for valor, texto in campo.field.choices %}<option value="{{ valor }}"{% if campo.value|stringformat:"s" == valor %} selected{% endif %}>{{ texto }}</option>{% endfor %}
+                </select>
+                {% for error in campo.errors %}<div class="campo-error">{{ error }}</div>{% endfor %}
+                <div class="campo__ayuda">Registrados en cualquier propiedad.</div>
               </div>
             </div>
+            {% endfor %}
+            <div class="col-md-6" data-nueva-contraparte{% if not f.muestra_nueva %} hidden{% endif %}>
+              <div class="campo">
+                <label for="id_contraparte" class="campo__etiqueta">Nombre <span data-etiqueta-nueva>{% if externo %}del nuevo administrador externo{% else %}del nuevo inquilino{% endif %}</span> <span class="campo__obligatorio">*</span></label>
+                <input type="text" name="contraparte" id="id_contraparte" maxlength="150" autocomplete="off"
+                       value="{{ f.contraparte.value|default_if_none:'' }}" placeholder="Nombre completo o razón social"
+                       class="form-control campo__control{% if f.contraparte.errors %} is-invalid{% endif %}">
+                {% for error in f.contraparte.errors %}<div class="campo-error">{{ error }}</div>{% endfor %}
+                <div class="campo__ayuda">Se registra sin cuenta de acceso y queda disponible para otros contratos.</div>
+              </div>
+            </div>
+            {% endwith %}
             <div class="col-md-6">{% include "propiedades/_campo.html" with campo=f.fecha_inicio obligatorio=True tipo="date" %}</div>
             <div class="col-md-6" data-fin-libre{% if f.modalidad.value == "anticresis" %} hidden{% endif %}>
               {% include "propiedades/_campo.html" with campo=f.fecha_fin tipo="date" ayuda="Solo si el contrato establece un vencimiento." %}
