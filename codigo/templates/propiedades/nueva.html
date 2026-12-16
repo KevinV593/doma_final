@@ -1,0 +1,76 @@
+{% extends "comun/app_base.html" %}
+{% block titulo %}Nueva propiedad{% endblock %}
+{% block pagina %}
+<a href="{% url 'propiedades:listado' %}" class="enlace-detalle d-inline-block mb-3"><span aria-hidden="true">←</span> Volver al listado</a>
+<h1 class="pagina__titulo">Nueva propiedad</h1>
+<p class="pagina__subtitulo mb-4">El código se asigna automáticamente al guardar según el tipo (CAS, DEP o LOC).</p>
+
+<form method="post" novalidate class="tarjeta-propiedad formulario-doma">
+  {% csrf_token %}
+  {% if form.errors %}{% include "usuarios/_alerta_error.html" with texto="Revisa los datos marcados" %}{% endif %}
+
+  <fieldset class="mb-4">
+    <legend class="form-label">{{ form.tipo.label }}</legend>
+    <div class="opciones-tipo">
+      {% for opcion in form.tipo %}
+        <label class="opcion-tipo">
+          <input type="radio" name="{{ opcion.data.name }}" value="{{ opcion.data.value }}" {% if opcion.data.selected %}checked{% endif %} data-tipo>
+          <span>{{ opcion.choice_label }}</span>
+        </label>
+      {% endfor %}
+    </div>
+    {% for error in form.tipo.errors %}<div class="campo-error">{{ error }}</div>{% endfor %}
+  </fieldset>
+
+  {% if es_admin %}
+  <div class="mb-3">
+    <label for="{{ form.titular.id_for_label }}" class="form-label">{{ form.titular.label }}</label>
+    <select name="titular" id="{{ form.titular.id_for_label }}" class="form-select{% if form.titular.errors %} is-invalid{% endif %}">
+      {% for valor, texto in form.titular.field.choices %}
+        <option value="{{ valor }}"{% if form.titular.value|stringformat:"s" == valor|stringformat:"s" %} selected{% endif %}>{{ texto }}</option>
+      {% endfor %}
+    </select>
+    {% for error in form.titular.errors %}<div class="campo-error">{{ error }}</div>{% endfor %}
+    <div class="form-text">Solo aparecen propietarios con cuenta activa.</div>
+  </div>
+  {% endif %}
+
+  {% include "propiedades/_campo.html" with campo=form.direccion marcador="Av. Amazonas N24-56 y Colón" %}
+
+  <div class="form-check form-switch mb-3">
+    <input class="form-check-input" type="checkbox" role="switch" name="es_unidad" id="{{ form.es_unidad.id_for_label }}" {% if form.es_unidad.value %}checked{% endif %} data-es-unidad>
+    <label class="form-check-label" for="{{ form.es_unidad.id_for_label }}">{{ form.es_unidad.label }}</label>
+  </div>
+  <div data-identificador {% if not form.es_unidad.value %}hidden{% endif %}>
+    {% include "propiedades/_campo.html" with campo=form.identificador_unidad marcador="4B o Local 3" %}
+  </div>
+
+  <div class="row">
+    <div class="col-md-4">{% include "propiedades/_campo.html" with campo=form.superficie_m2 tipo="number" decimal=True sufijo="m²" ayuda="Casa con terreno: superficie total del terreno." %}</div>
+    <div class="col-md-4">{% include "propiedades/_campo.html" with campo=form.valor_adquisicion tipo="number" decimal=True prefijo="USD" %}</div>
+    <div class="col-md-4">{% include "propiedades/_campo.html" with campo=form.anio_adquisicion tipo="number" %}</div>
+  </div>
+
+  <div class="d-flex justify-content-end gap-2 mt-3">
+    <a href="{% url 'propiedades:listado' %}" class="btn btn-outline-primary px-4">Cancelar</a>
+    <button type="submit" class="btn btn-primary px-4">Registrar propiedad</button>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+  (function () {
+    const interruptor = document.querySelector("[data-es-unidad]");
+    const bloque = document.querySelector("[data-identificador]");
+    interruptor.addEventListener("change", function () { bloque.hidden = !interruptor.checked; });
+    // Una casa normalmente no es unidad; un departamento casi siempre lo es.
+    document.querySelectorAll("[data-tipo]").forEach(function (radio) {
+      radio.addEventListener("change", function () {
+        if (radio.value === "departamento") { interruptor.checked = true; }
+        if (radio.value === "casa") { interruptor.checked = false; }
+        bloque.hidden = !interruptor.checked;
+      });
+    });
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,11 @@
+<div class="mb-3{% if clase %} {{ clase }}{% endif %}">
+  <label for="{{ campo.id_for_label }}" class="form-label">{{ campo.label }}</label>
+  {% if prefijo or sufijo %}<div class="input-group{% if campo.errors %} has-validation{% endif %}">{% if prefijo %}<span class="input-group-text">{{ prefijo }}</span>{% endif %}{% endif %}
+  <input type="{{ tipo|default:'text' }}" name="{{ campo.html_name }}" id="{{ campo.id_for_label }}"
+         value="{{ campo.value|default_if_none:'' }}" class="form-control{% if campo.errors %} is-invalid{% endif %}"
+         {% if decimal %}inputmode="decimal"{% endif %}{% if marcador %} placeholder="{{ marcador }}"{% endif %}
+         {% for nombre, valor in campo.field.widget.attrs.items %} {{ nombre }}="{{ valor }}"{% endfor %}>
+  {% if prefijo or sufijo %}{% if sufijo %}<span class="input-group-text">{{ sufijo }}</span>{% endif %}</div>{% endif %}
+  {% for error in campo.errors %}<div class="campo-error">{{ error }}</div>{% endfor %}
+  {% if ayuda %}<div class="form-text">{{ ayuda }}</div>{% endif %}
+</div>
