@@ -1,1 +1,4 @@
-{% if b.fotografia %}<a href="{% url 'inventario:fotografia_bien' propiedad.codigo b.pk %}" target="_blank" rel="noopener" class="miniatura-bien" title="Ver fotografía de {{ b.nombre }}"><img src="{% url 'inventario:fotografia_bien' propiedad.codigo b.pk %}" alt="Fotografía de {{ b.nombre }}" loading="lazy"></a>{% endif %}
+{# Icono de foto del bien (mismo ancho con o sin foto, para que las filas queden alineadas). Abre el visor de fotografía. #}
+{% if b.fotografia %}<button type="button" class="boton-icono boton-foto" title="Ver fotografía de {{ b.nombre }}" aria-label="Ver fotografía de {{ b.nombre }}"
+        data-foto-url="{% url 'inventario:fotografia_bien' propiedad.codigo b.pk %}" data-foto-titulo="{{ b.nombre }}"
+        data-foto-detalle="{{ b.get_estado_conservacion_display }}{% if b.zona %} · {{ b.zona.nombre }}{% endif %}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg></button>{% else %}<span class="boton-foto boton-foto--vacio" title="Sin fotografía" aria-hidden="true"></span>{% endif %}

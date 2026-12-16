@@ -20,7 +20,7 @@
         {% endif %}
         <p class="descripcion-incidencia mb-0">{{ i.descripcion|linebreaksbr }}</p>
         <dl class="descripciones">
-          <div><dt>Afectado</dt><dd>{% if i.bien %}{% with b=i.bien %}{% include "inventario/_miniatura_bien.html" %}{% endwith %}{{ i.bien.nombre }}<small>{% if i.bien.zona %}{{ i.bien.zona.nombre }}{% else %}Sin zona{% endif %}{% if i.bien.retirado_en %} · retirado del inventario{% endif %}</small>{% else %}Inmueble{% endif %}</dd></div>
+          <div><dt>Afectado</dt><dd>{% if i.bien %}<span class="d-inline-flex align-items-center gap-1">{{ i.bien.nombre }}{% with b=i.bien %}{% include "inventario/_miniatura_bien.html" %}{% endwith %}</span><small>{% if i.bien.zona %}{{ i.bien.zona.nombre }}{% else %}Sin zona{% endif %}{% if i.bien.retirado_en %} · retirado del inventario{% endif %}</small>{% else %}Inmueble{% endif %}</dd></div>
           <div><dt>Estado</dt><dd><span class="estado-incidencia estado-incidencia--{{ i.estado }}">{{ i.get_estado_display }}</span></dd></div>
           <div><dt>Quién paga</dt><dd>{{ i.get_responsable_display|default:"Por definir" }}{% if i.responsable %}<small>El pago se registra como {% if i.responsable == "inquilino" %}ingreso{% else %}egreso{% endif %}</small>{% endif %}</dd></div>
           <div><dt>Monto del daño</dt><dd>{% if i.monto_danio is not None %}USD {{ i.monto_danio|floatformat:"2g" }}{% else %}Por definir{% endif %}</dd></div>

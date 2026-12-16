@@ -417,5 +417,16 @@ fieldset.campo legend { float: none; width: auto; margin-bottom: .375rem; }
 .foto-bien__info { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem; min-width: 0; }
 .foto-bien__info strong { font-size: .875rem; overflow-wrap: anywhere; }
 .enlace-boton--peligro { color: var(--doma-error) !important; }
-.miniatura-bien { flex-shrink: 0; display: inline-block; margin-right: .35rem; vertical-align: middle; }
-.miniatura-bien img { width: 2.25rem; height: 2.25rem; object-fit: cover; border-radius: .4rem; border: 1px solid var(--doma-borde, #ece8f1); }
+/* Icono de foto en las tablas: tamaño fijo para que todas las filas midan igual. */
+.boton-foto { flex-shrink: 0; width: 2rem; height: 2rem; color: var(--doma-acento, var(--doma-morado)); }
+.boton-foto svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.boton-foto:hover { background: var(--doma-morado-claro); }
+.boton-foto--vacio { display: inline-block; }
+/* Visor de la fotografía (por encima de cualquier ventana abierta) */
+.visor-foto { position: fixed; inset: 0; z-index: 1080; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+.visor-foto[hidden] { display: none; }
+.visor-foto__fondo { position: absolute; inset: 0; background: rgba(20, 16, 28, .55); }
+.visor-foto__ventana { position: relative; width: 100%; max-width: 42rem; max-height: calc(100vh - 2rem); display: flex; flex-direction: column; background: #fff; overflow: hidden; }
+.visor-foto__ventana .ventana__cuerpo { overflow: auto; }
+.foto-ampliada { display: flex; align-items: center; justify-content: center; background: var(--doma-fondo-lateral); border-radius: .75rem; padding: .5rem; }
+.foto-ampliada img { max-width: 100%; max-height: 60vh; object-fit: contain; border-radius: .5rem; }
