@@ -6,6 +6,7 @@ from django.db.models.functions import Lower
 from django.utils import timezone
 
 from comun.archivos import validar_pdf
+from comun.imagenes import procesar_fotografia
 
 from .models import Afecta, Bien, EstadoConservacion, Incidencia, Zona, Responsable
 
@@ -38,7 +39,7 @@ class ZonaForm(forms.ModelForm):
 
 
 class BienForm(forms.ModelForm):
-    """Alta y edición de un bien (RF-23, RF-25). Los atributos llegan como pares nombre/valor."""
+    """Alta y edición de un bien (RF-23, RF-25), con zona nueva y fotografía opcionales."""
 
     cantidad = forms.IntegerField(
         label="Cantidad", min_value=1, error_messages={"min_value": "La cantidad debe ser un número entero mayor que cero."}
@@ -51,52 +52,46 @@ class BienForm(forms.ModelForm):
         label="Estado de conservación", choices=[("", "Selecciona el estado"), *EstadoConservacion.choices],
         error_messages={"required": "Selecciona el estado de conservación."},
     )
+    zona_nueva = forms.CharField(label="Nueva zona", max_length=80, required=False)
+    fotografia_archivo = forms.FileField(label="Fotografía del bien", required=False)
+    fotografia_token = forms.CharField(required=False, widget=forms.HiddenInput)
+    quitar_fotografia = forms.BooleanField(required=False)
 
     class Meta:
         model = Bien
         fields = ["nombre", "zona", "cantidad", "estado_conservacion", "valor_unitario"]
         labels = {"nombre": "Nombre del bien", "zona": "Zona"}
 
-    def __init__(self, *args, inventario, **kwargs):
+    def __init__(self, *args, inventario, adjunto=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.inventario = inventario
+        self.adjunto = adjunto
         self.fields["zona"].queryset = inventario.zonas.order_by("nombre")
         self.fields["zona"].empty_label = "Sin zona"
         self.fields["zona"].required = False
         self.fields["cantidad"].widget.attrs.update(min="1", step="1")
         self.fields["valor_unitario"].widget.attrs.update(min="0", step="0.01")
-        self.fields["nombre"].error_messages["required"] = "Escribe el nombre del bien."
-        self.atributos = list(self.instance.atributos.items()) if self.instance.pk else []
-        self.errores_atributos = []
+        self.fields["nombre"].error_messages["required"] = "Escribe o elige el nombre del bien."
 
     def clean_nombre(self):
         return " ".join(self.cleaned_data["nombre"].split())
 
+    def clean_zona_nueva(self):
+        return " ".join(self.cleaned_data["zona_nueva"].split())
+
+    def clean_fotografia_archivo(self):
+        archivo = self.cleaned_data.get("fotografia_archivo")
+        return procesar_fotografia(archivo) if archivo else None
+
     def clean(self):
         datos = super().clean()
-        if self.data:
-            nombres = self.data.getlist("atributo_nombre")
-            valores = self.data.getlist("atributo_valor")
-            atributos, vistos = [], set()
-            for nombre, valor in zip(nombres, valores):
-                nombre, valor = " ".join(nombre.split()), " ".join(valor.split())
-                if not nombre and not valor:
-                    continue
-                if not nombre or not valor:
-                    self.errores_atributos.append("Cada atributo necesita nombre y valor.")
-                elif nombre.lower() in vistos:
-                    self.errores_atributos.append(f"El atributo «{nombre}» está repetido.")
-                else:
-                    vistos.add(nombre.lower())
-                atributos.append((nombre, valor))
-            self.atributos = atributos
-            if self.errores_atributos:
-                raise forms.ValidationError(self.errores_atributos[0])
+        if datos.get("zona_nueva"):
+            datos["zona"] = None  # se crea o reutiliza al guardar
         return datos
 
     def save(self, commit=True):
         self.instance.inventario = self.inventario
-        self.instance.atributos = dict(self.atributos)
+        self.instance.zona = self.cleaned_data.get("zona")
         return super().save(commit)
 
 

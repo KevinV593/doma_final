@@ -37,10 +37,10 @@
   </div>
 </div>
 
-{# Ventana de bien: agregar (RF-23) o editar (RF-25) con atributos opcionales #}
+{# Ventana de bien: agregar (RF-23) o editar (RF-25), con zona nueva y fotografía opcionales #}
 <div class="modal fade ventana" id="ventana-bien" tabindex="-1" aria-labelledby="ventana-bien-titulo" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable ventana__dialogo--ancha">
-    <form method="post" action="{% if bien_editado %}{% url 'inventario:editar_bien' propiedad.codigo bien_editado.pk %}{% else %}{% url 'inventario:nuevo_bien' propiedad.codigo %}{% endif %}" class="modal-content ventana__contenido" novalidate>
+    <form method="post" action="{% if bien_editado %}{% url 'inventario:editar_bien' propiedad.codigo bien_editado.pk %}{% else %}{% url 'inventario:nuevo_bien' propiedad.codigo %}{% endif %}" enctype="multipart/form-data" class="modal-content ventana__contenido" novalidate>
       {% csrf_token %}
       <div class="ventana__cabecera">
         <div class="d-flex align-items-center gap-3">
@@ -55,17 +55,36 @@
       <div class="modal-body ventana__cuerpo">
         {% if form_bien.non_field_errors %}{% include "usuarios/_alerta_error.html" with texto=form_bien.non_field_errors.0 %}{% endif %}
         <div class="row g-3">
-          <div class="col-md-7">{% include "propiedades/_campo.html" with campo=form_bien.nombre obligatorio=True marcador="Ej. Sofá de tres puestos" %}</div>
-          <div class="col-md-5">
+          <div class="col-md-7">
             <div class="campo">
-              <label for="{{ form_bien.zona.id_for_label }}" class="campo__etiqueta">{{ form_bien.zona.label }}</label>
-              <select name="zona" id="{{ form_bien.zona.id_for_label }}" class="form-select campo__control{% if form_bien.zona.errors %} is-invalid{% endif %}">
+              <label for="id_nombre" class="campo__etiqueta">{{ form_bien.nombre.label }} <span class="campo__obligatorio">*</span></label>
+              <input type="text" name="nombre" id="id_nombre" list="lista-bienes" maxlength="120" autocomplete="off"
+                     value="{{ form_bien.nombre.value|default_if_none:'' }}" placeholder="Escribe para buscar: silla, mesa, sofá…"
+                     class="form-control campo__control{% if form_bien.nombre.errors %} is-invalid{% endif %}">
+              <datalist id="lista-bienes">{% for nombre in sugerencias_bienes %}<option value="{{ nombre }}"></option>{% endfor %}</datalist>
+              {% for error in form_bien.nombre.errors %}<div class="campo-error">{{ error }}</div>{% endfor %}
+            </div>
+          </div>
+          <div class="col-md-5">
+            {% with nueva=form_bien.zona_nueva.value %}
+            <div class="campo" data-campo-zona>
+              <div class="d-flex justify-content-between align-items-baseline">
+                <label for="{% if nueva %}id_zona_nueva{% else %}{{ form_bien.zona.id_for_label }}{% endif %}" class="campo__etiqueta" data-etiqueta-zona>{% if nueva %}Nueva zona{% else %}{{ form_bien.zona.label }}{% endif %}</label>
+                <button type="button" class="enlace-boton" data-alternar-zona data-texto-elegir="Elegir existente" data-texto-nueva="+ Nueva zona">{% if nueva %}Elegir existente{% else %}+ Nueva zona{% endif %}</button>
+              </div>
+              <select name="zona" id="{{ form_bien.zona.id_for_label }}" class="form-select campo__control{% if form_bien.zona.errors %} is-invalid{% endif %}" data-zona-existente{% if nueva %} hidden disabled{% endif %}>
                 {% for valor, texto in form_bien.zona.field.choices %}
                   <option value="{{ valor }}"{% if form_bien.zona.value|stringformat:"s" == valor|stringformat:"s" %} selected{% endif %}>{{ texto }}</option>
                 {% endfor %}
               </select>
+              <input type="text" name="zona_nueva" id="id_zona_nueva" list="lista-zonas" maxlength="80" autocomplete="off"
+                     value="{{ nueva|default_if_none:'' }}" placeholder="Ej. Dormitorio principal"
+                     class="form-control campo__control{% if form_bien.zona_nueva.errors %} is-invalid{% endif %}" data-zona-nueva{% if not nueva %} hidden disabled{% endif %}>
+              <datalist id="lista-zonas">{% for z in sugerencias %}<option value="{{ z }}"></option>{% endfor %}</datalist>
               {% for error in form_bien.zona.errors %}<div class="campo-error">{{ error }}</div>{% endfor %}
+              {% for error in form_bien.zona_nueva.errors %}<div class="campo-error">{{ error }}</div>{% endfor %}
             </div>
+            {% endwith %}
           </div>
           <div class="col-md-4">{% include "propiedades/_campo.html" with campo=form_bien.cantidad obligatorio=True tipo="number" marcador="1" %}</div>
           <div class="col-md-4">
@@ -81,22 +100,26 @@
           </div>
           <div class="col-md-4">{% include "propiedades/_campo.html" with campo=form_bien.valor_unitario obligatorio=True tipo="number" decimal=True prefijo="USD" marcador="0.00" %}</div>
         </div>
-        <section class="ventana__seccion border-top pt-3">
+        {% with e=bien_editado f=form_bien %}
+        <section class="ventana__seccion border-top pt-3" data-seccion-foto>
           <div class="d-flex justify-content-between align-items-center mb-2">
-            <h3 class="ventana__seccion-titulo m-0">Atributos opcionales</h3>
-            <button type="button" class="enlace-boton" data-agregar-atributo>+ Añadir atributo</button>
+            <h3 class="ventana__seccion-titulo m-0">Fotografía del bien <span class="text-secondary fw-normal small">(opcional)</span></h3>
+            <label for="id_fotografia_archivo" class="enlace-boton mb-0" role="button" data-texto-foto>{% if adjunto_foto or e.fotografia %}Cambiar fotografía{% else %}+ Añadir fotografía{% endif %}</label>
           </div>
-          <p class="campo__ayuda mb-2">Por ejemplo, «Material» con el valor «madera».</p>
-          <div class="atributos-lista" data-atributos>
-            {% for nombre, valor in form_bien.atributos %}
-            <div class="atributo-fila">
-              <input type="text" name="atributo_nombre" value="{{ nombre }}" class="form-control campo__control" placeholder="Nombre" aria-label="Nombre del atributo" maxlength="60">
-              <input type="text" name="atributo_valor" value="{{ valor }}" class="form-control campo__control" placeholder="Valor" aria-label="Valor del atributo" maxlength="120">
-              <button type="button" class="boton-icono boton-icono--peligro" data-quitar-atributo aria-label="Quitar atributo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+          <p class="campo__ayuda mb-2">Sirve como evidencia del estado actual del bien. JPG, PNG o WebP de hasta 5 MB.</p>
+          <input type="file" name="fotografia_archivo" id="id_fotografia_archivo" accept="image/jpeg,image/png,image/webp" class="visually-hidden" data-archivo-foto>
+          <input type="hidden" name="fotografia_token" value="{{ adjunto_foto.token|default:'' }}">
+          <input type="hidden" name="quitar_fotografia" value="" data-quitar-foto-valor>
+          <div class="foto-bien" data-vista-foto{% if not adjunto_foto and not e.fotografia %} hidden{% endif %}>
+            <img src="{% if e.fotografia and not adjunto_foto %}{% url 'inventario:fotografia_bien' propiedad.codigo e.pk %}{% endif %}" alt="Fotografía del bien" class="foto-bien__imagen" data-imagen-foto{% if adjunto_foto %} hidden{% endif %}>
+            <div class="foto-bien__info">
+              <strong data-nombre-foto>{% if adjunto_foto %}{{ adjunto_foto.nombre }} (lista para guardar){% else %}Fotografía actual{% endif %}</strong>
+              <button type="button" class="enlace-boton enlace-boton--peligro" data-quitar-foto>Quitar fotografía</button>
             </div>
-            {% endfor %}
           </div>
+          {% for error in f.fotografia_archivo.errors %}<div class="campo-error">{{ error }}</div>{% endfor %}
         </section>
+        {% endwith %}
       </div>
       <div class="ventana__pie">
         <button type="button" class="btn btn-doma-secundario" data-bs-dismiss="modal">Cancelar</button>
@@ -105,13 +128,6 @@
     </form>
   </div>
 </div>
-<template id="plantilla-atributo">
-  <div class="atributo-fila">
-    <input type="text" name="atributo_nombre" class="form-control campo__control" placeholder="Nombre" aria-label="Nombre del atributo" maxlength="60">
-    <input type="text" name="atributo_valor" class="form-control campo__control" placeholder="Valor" aria-label="Valor del atributo" maxlength="120">
-    <button type="button" class="boton-icono boton-icono--peligro" data-quitar-atributo aria-label="Quitar atributo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-  </div>
-</template>
 
 {# Confirmación genérica: retirar bien (RF-28) o eliminar zona (RF-27) #}
 <div class="modal fade ventana" id="ventana-confirmar-accion" tabindex="-1" aria-labelledby="ventana-confirmar-accion-titulo" aria-hidden="true">

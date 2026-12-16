@@ -12,6 +12,7 @@ urlpatterns = [
     path("bienes/", views.guardar_bien_vista, name="nuevo_bien"),
     path("bienes/<int:bien_id>/", views.guardar_bien_vista, name="editar_bien"),
     path("bienes/<int:bien_id>/retirar/", views.retirar, name="retirar_bien"),
+    path("bienes/<int:bien_id>/fotografia/", views.fotografia, name="fotografia_bien"),
     path("sin-bienes/", views.sin_bienes, name="sin_bienes"),
     path("eliminar/", views.eliminar_registro, name="eliminar_registro"),
 ]

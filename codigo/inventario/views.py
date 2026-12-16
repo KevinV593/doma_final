@@ -5,16 +5,25 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db.models import Prefetch
+from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
+from comun.archivos import adjunto_del_formulario, descartar_adjunto_pendiente, leer_adjunto, obtener_adjunto_pendiente
 from propiedades.consultas import propiedades_consultables
 from propiedades.models import EstadoPropiedad
 from usuarios.models import Rol
 
 from .forms import BienForm, ZonaForm
 from .models import Bien, EstadoInventario
-from .servicios import SUGERENCIAS_ZONAS, confirmar_sin_bienes, eliminar_registro_actual, guardar_bien, retirar_bien
+from .servicios import (
+    SUGERENCIAS_ZONAS,
+    confirmar_sin_bienes,
+    eliminar_registro_actual,
+    guardar_bien,
+    retirar_bien,
+    sugerencias_de_bienes,
+)
 
 
 def _propiedad(request, codigo):
@@ -46,6 +55,7 @@ def _pagina(request, propiedad, **extra):
         "filtro": filtro,
         "gestionable": propiedad.estado == EstadoPropiedad.ACTIVA,
         "sugerencias": SUGERENCIAS_ZONAS.get(propiedad.tipo, []),
+        "sugerencias_bienes": sugerencias_de_bienes(inventario),
         "form_zona": ZonaForm(inventario=inventario),
         "form_bien": BienForm(inventario=inventario),
         "zona_editada": None,
@@ -109,17 +119,42 @@ def eliminar_zona(request, codigo, zona_id):
 @login_required
 @require_POST
 def guardar_bien_vista(request, codigo, bien_id=None):
-    """Agregar (RF-23) o editar (RF-25) un bien con sus atributos."""
+    """Agregar (RF-23) o editar (RF-25) un bien, con zona nueva y fotografía opcionales."""
     propiedad = _propiedad(request, codigo)
     _exigir_gestion(propiedad)
     inventario = propiedad.inventario
     bien = get_object_or_404(Bien.objects.actuales(), pk=bien_id, inventario=inventario) if bien_id else None
-    form = BienForm(request.POST, instance=bien, inventario=inventario)
-    if not form.is_valid():
-        return _pagina(request, propiedad, form_bien=form, bien_editado=bien, ventana="bien")
-    guardar_bien(form.save(commit=False), request.user)
-    messages.success(request, f"Bien «{form.instance.nombre}» {'actualizado' if bien else 'agregado'}.")
+    adjunto = obtener_adjunto_pendiente(request, request.POST.get("fotografia_token"))
+    form = BienForm(request.POST, request.FILES, instance=bien, inventario=inventario, adjunto=adjunto)
+    valido = form.is_valid()
+    # La foto ya validada se conserva aparte si hay que corregir otro campo.
+    adjunto = adjunto_del_formulario(request, form, "fotografia_archivo", extension=".jpg")
+    if not valido:
+        return _pagina(request, propiedad, form_bien=form, bien_editado=bien, ventana="bien", adjunto_foto=adjunto)
+    zona_nueva = form.cleaned_data["zona_nueva"]
+    guardar_bien(
+        form.save(commit=False), request.user, zona_nueva=zona_nueva,
+        fotografia=leer_adjunto(adjunto) if adjunto else None,
+        nombre_fotografia=adjunto["nombre"] if adjunto else "",
+        quitar_fotografia=form.cleaned_data["quitar_fotografia"],
+    )
+    if adjunto:
+        descartar_adjunto_pendiente(request, adjunto)
+    texto = f"Bien «{form.instance.nombre}» {'actualizado' if bien else 'agregado'}."
+    if zona_nueva:
+        texto += f" Quedó en la zona «{form.instance.zona.nombre}»."
+    messages.success(request, texto)
     return _volver(propiedad)
+
+
+@login_required
+def fotografia(request, codigo, bien_id):
+    """Fotografía del bien, solo para quien puede consultar la propiedad. Incluye bienes retirados (historial)."""
+    propiedad = _propiedad(request, codigo)
+    bien = get_object_or_404(Bien, pk=bien_id, inventario__propiedad=propiedad)
+    if not bien.fotografia:
+        raise Http404("El bien no tiene fotografía.")
+    return FileResponse(bien.fotografia.open("rb"), content_type="image/jpeg")
 
 
 @login_required

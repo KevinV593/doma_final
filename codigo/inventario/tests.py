@@ -22,18 +22,15 @@ class InventarioTests(PruebaBase):
         datos.update(extra)
         return Bien.objects.create(**datos)
 
-    def test_bien_sin_zona_y_atributos(self):
-        b = self.bien(atributos={"Material": "madera"})
+    def test_bien_sin_zona_ni_fotografia(self):
+        b = self.bien()
+        self.assertFalse(b.fotografia)
         self.assertIsNone(b.zona)
         self.assertEqual(b.valor_total, Decimal("300"))
 
     def test_cantidad_mayor_que_cero(self):
         with self.assertRaises(IntegrityError), transaction.atomic():
             self.bien(cantidad=0)
-
-    def test_atributos_deben_ser_objeto(self):
-        with self.assertRaises(IntegrityError), transaction.atomic():
-            self.bien(atributos=["madera"])
 
     def test_nombre_de_zona_unico_sin_mayusculas(self):
         Zona.objects.create(inventario=self.inventario, nombre="Sala")
