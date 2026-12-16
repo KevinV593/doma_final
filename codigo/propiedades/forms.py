@@ -17,7 +17,10 @@ class TitularChoiceField(forms.ModelChoiceField):
 class PropiedadForm(forms.ModelForm):
     """Datos del alta (RF-01 a RF-04). El Administrador además elige al titular (RF-07)."""
 
-    tipo = forms.ChoiceField(label="Tipo de inmueble", choices=TipoPropiedad.choices, widget=forms.RadioSelect)
+    tipo = forms.ChoiceField(
+        label="Tipo de propiedad", choices=[("", "Selecciona el tipo"), *TipoPropiedad.choices],
+        error_messages={"required": "Selecciona el tipo de propiedad."},
+    )
     superficie_m2 = forms.DecimalField(
         label="Superficie (m²)", max_digits=12, decimal_places=2, min_value=Decimal("0.01"),
         error_messages={"min_value": "La superficie debe ser mayor que cero."},
@@ -33,7 +36,7 @@ class PropiedadForm(forms.ModelForm):
         labels = {
             "direccion": "Dirección",
             "es_unidad": "Es una unidad dentro de un edificio o conjunto",
-            "identificador_unidad": "Número o identificador de la unidad",
+            "identificador_unidad": "Identificador de la unidad",
             "anio_adquisicion": "Año de adquisición",
         }
 
@@ -53,7 +56,7 @@ class PropiedadForm(forms.ModelForm):
         self.fields["identificador_unidad"].required = False
         if usuario.rol == Rol.ADMINISTRADOR:
             self.fields["titular"] = TitularChoiceField(
-                label="Titular",
+                label="Propietario registrado (nombre · cédula)",
                 queryset=Usuario.objects.filter(rol=Rol.PROPIETARIO, is_active=True).order_by("first_name", "last_name"),
                 empty_label="Selecciona un propietario",
                 error_messages={"required": "Selecciona al titular de la propiedad."},

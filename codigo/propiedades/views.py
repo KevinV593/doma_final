@@ -24,8 +24,13 @@ def _exigir_rol_con_propiedades(usuario):
 @login_required
 def listado(request):
     """Propiedades (Administrador) y Mis propiedades (Propietario). RF-09."""
+    _exigir_rol_con_propiedades(request.user)
+    return render(request, "propiedades/listado.html", _contexto_listado(request))
+
+
+def _contexto_listado(request, form=None):
+    """Datos del listado. Incluye el formulario de alta, que se abre en una ventana sobre el listado."""
     usuario = request.user
-    _exigir_rol_con_propiedades(usuario)
     es_admin = usuario.rol == Rol.ADMINISTRADOR
 
     filtros = {
@@ -62,8 +67,9 @@ def listado(request):
         "query_sin_vista": urlencode(parametros),
         "query_con_vista": urlencode({**parametros, "vista": vista}),
         "query_sin_estado": urlencode({**{k: v for k, v in parametros.items() if k != "estado"}, "vista": vista}),
+        "form": form or PropiedadForm(usuario=usuario),
     }
-    return render(request, "propiedades/listado.html", contexto)
+    return contexto
 
 
 @login_required
@@ -71,11 +77,21 @@ def nueva(request):
     """Alta de propiedad (RF-01 a RF-07). Al guardar se muestra la confirmación en la ficha (RF-08)."""
     _exigir_rol_con_propiedades(request.user)
     form = PropiedadForm(request.POST or None, usuario=request.user)
+    contexto = {"ventana": "nueva"}
     if request.method == "POST" and form.is_valid():
-        propiedad = registrar_propiedad(form.save(commit=False), form.titular, request.user)
-        request.session["propiedad_registrada"] = propiedad.codigo
-        return redirect("propiedades:ficha", codigo=propiedad.codigo)
-    return render(request, "propiedades/nueva.html", {"form": form, "es_admin": request.user.rol == Rol.ADMINISTRADOR})
+        if request.POST.get("paso") == "revisar":
+            # Resumen antes de guardar (maqueta «Confirmar nueva propiedad»).
+            contexto = {
+                "ventana": "confirmar",
+                "resumen": form.cleaned_data,
+                "tipo_texto": TipoPropiedad(form.cleaned_data["tipo"]).label,
+                "titular_nuevo": form.titular,
+            }
+        else:
+            propiedad = registrar_propiedad(form.save(commit=False), form.titular, request.user)
+            request.session["propiedad_registrada"] = propiedad.codigo
+            return redirect("propiedades:ficha", codigo=propiedad.codigo)
+    return render(request, "propiedades/listado.html", {**_contexto_listado(request, form), **contexto})
 
 
 @login_required

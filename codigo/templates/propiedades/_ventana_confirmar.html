@@ -1,0 +1,68 @@
+{% comment %}
+Ventana «Confirmar nueva propiedad» (maqueta ADMIN · PANT-02 · 2B). Solo se muestra después de validar los datos.
+Los botones envían el mismo formulario de la ventana «Nueva propiedad» (atributo form), así no se duplican los datos.
+{% endcomment %}
+<div class="modal fade ventana" id="ventana-confirmar" tabindex="-1" aria-labelledby="ventana-confirmar-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable ventana__dialogo--media">
+    <div class="modal-content ventana__contenido">
+      <div class="ventana__cabecera">
+        <div class="d-flex align-items-center gap-3">
+          <span class="ventana__icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 10h8M8 14l2 2 4-4"/></svg>
+          </span>
+          <div>
+            <h2 class="ventana__titulo" id="ventana-confirmar-titulo">Confirmar nueva propiedad</h2>
+            <p class="ventana__subtitulo">Revisa el resumen de la información antes de registrar el inmueble.</p>
+          </div>
+        </div>
+        <button type="button" class="ventana__cerrar" data-volver-a-editar aria-label="Cerrar resumen">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-body ventana__cuerpo">
+        <div class="titular-fijo">
+          <span>Titular: {{ titular_nuevo.get_full_name }}{% if es_admin %} · {{ titular_nuevo.cedula }}{% endif %}</span>
+          <span class="titular-fijo__nota">Propietario</span>
+        </div>
+
+        <div class="resumen-unidad">
+          <span class="resumen-unidad__icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M5 21V5h10v16M15 9h4v12M8 8h1M11 8h1M8 11h1M11 11h1M8 14h1M11 14h1M3 21h18"/></svg>
+          </span>
+          <div class="flex-grow-1 min-w-0">
+            <span class="etiqueta-tipo">{{ tipo_texto }}</span>
+            <p class="resumen-unidad__titulo">{% if resumen.identificador_unidad %}{{ resumen.identificador_unidad }}{% else %}{{ resumen.direccion }}{% endif %}</p>
+            <p class="resumen-unidad__direccion">{{ resumen.direccion }}{% if resumen.identificador_unidad %}, {{ resumen.identificador_unidad }}{% endif %}</p>
+          </div>
+          <span class="chip-borde">Estado: Libre</span>
+        </div>
+
+        <section class="ventana__seccion">
+          <h3 class="ventana__seccion-titulo">1. Datos de la propiedad</h3>
+          <div class="cuadro-datos">
+            <dl class="cuadro-datos__fila">
+              <div><dt>Tipo</dt><dd>{{ tipo_texto }}</dd></div>
+              <div><dt>Unidad</dt><dd>{{ resumen.identificador_unidad|default:"No es unidad" }}</dd></div>
+              <div><dt>Superficie</dt><dd>{{ resumen.superficie_m2|floatformat:"-2" }} m²</dd></div>
+              <div><dt>Año de adquisición</dt><dd>{{ resumen.anio_adquisicion }}</dd></div>
+            </dl>
+            <div class="cuadro-datos__total">
+              <span>Valor de adquisición</span>
+              <strong>USD {{ resumen.valor_adquisicion|floatformat:"2g" }}</strong>
+            </div>
+          </div>
+          <p class="campo__ayuda mt-2 mb-0">El código (CAS, DEP o LOC) se asigna automáticamente al guardar.</p>
+        </section>
+      </div>
+
+      <div class="ventana__pie">
+        <button type="button" class="btn btn-doma-secundario" data-volver-a-editar>Volver y corregir</button>
+        <button type="submit" form="form-nueva-propiedad" name="paso" value="guardar" class="btn btn-primary btn-doma">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="btn-doma__icono"><path d="m5 12 5 5 9-10"/></svg>
+          Confirmar y guardar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

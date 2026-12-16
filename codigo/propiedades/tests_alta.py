@@ -82,3 +82,43 @@ class AltaPropiedadTests(PruebaBase):
     def test_contador_no_registra(self):
         self.client.force_login(crear_usuario(Rol.CONTADOR))
         self.assertEqual(self.client.get(self.url).status_code, 403)
+
+
+class VentanaNuevaPropiedadTests(PruebaBase):
+    """La ventana de alta se abre sobre el listado y muestra un resumen antes de guardar (maqueta PANT-02 · 2 y 2B)."""
+
+    url = reverse("propiedades:nueva")
+
+    def test_listado_incluye_la_ventana_de_alta(self):
+        self.client.force_login(self.duenio)
+        r = self.client.get(reverse("propiedades:listado"))
+        self.assertContains(r, 'id="ventana-nueva"')
+        self.assertContains(r, "Titular: ")
+        self.assertNotContains(r, 'id="ventana-confirmar"')
+
+    def test_get_abre_la_ventana_sobre_el_listado(self):
+        self.client.force_login(self.admin)
+        r = self.client.get(self.url)
+        self.assertTemplateUsed(r, "propiedades/listado.html")
+        self.assertContains(r, "Propietario registrado")
+
+    def test_revisar_muestra_resumen_sin_guardar(self):
+        self.client.force_login(self.admin)
+        r = self.client.post(self.url, {**DATOS, "titular": self.duenio.pk, "paso": "revisar"})
+        self.assertContains(r, "Confirmar nueva propiedad")
+        self.assertContains(r, self.duenio.cedula)
+        self.assertContains(r, "Estado: Libre")
+        self.assertContains(r, "USD 95")
+        self.assertFalse(Propiedad.objects.exists())
+
+    def test_revisar_con_errores_vuelve_al_formulario(self):
+        self.client.force_login(self.duenio)
+        r = self.client.post(self.url, {**DATOS, "superficie_m2": "0", "paso": "revisar"})
+        self.assertContains(r, "La superficie debe ser mayor que cero.")
+        self.assertNotContains(r, 'id="ventana-confirmar"')
+
+    def test_confirmar_y_guardar(self):
+        self.client.force_login(self.duenio)
+        r = self.client.post(self.url, {**DATOS, "paso": "guardar"})
+        propiedad = Propiedad.objects.get()
+        self.assertRedirects(r, reverse("propiedades:ficha", args=[propiedad.codigo]), fetch_redirect_response=False)
