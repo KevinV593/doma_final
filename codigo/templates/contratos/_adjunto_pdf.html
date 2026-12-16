@@ -1,0 +1,15 @@
+{% comment %}Área del PDF notarizado (maqueta: área lavanda). Recibe form, adjunto, etiqueta y sufijo para el id.{% endcomment %}
+<div class="campo">
+  <span class="campo__etiqueta">{{ etiqueta }} <span class="campo__obligatorio">*</span></span>
+  <label class="adjunto-pdf{% if form.documento.errors %} adjunto-pdf--error{% endif %}" for="id_documento_{{ sufijo }}">
+    <span class="adjunto-pdf__icono" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H6v18h12V7zM14 3v4h4M12 11v6M9 14l3-3 3 3"/></svg></span>
+    <span class="adjunto-pdf__texto">
+      <strong data-nombre-pdf>{% if adjunto %}{{ adjunto.nombre }}{% else %}Selecciona el archivo PDF{% endif %}</strong>
+      <span>{% if adjunto %}Adjunto. Elige otro archivo solo si quieres reemplazarlo.{% else %}Formato aceptado: PDF (.pdf) · Tamaño máximo permitido: 10 MB{% endif %}</span>
+    </span>
+    <span class="btn btn-doma-secundario btn-sm adjunto-pdf__boton">{% if adjunto %}Cambiar{% else %}Examinar{% endif %}</span>
+    <input type="file" name="documento" id="id_documento_{{ sufijo }}" accept="application/pdf,.pdf" class="visually-hidden" data-archivo-pdf>
+  </label>
+  <input type="hidden" name="documento_token" value="{{ adjunto.token|default:'' }}">
+  {% for error in form.documento.errors %}<div class="campo-error">{{ error }}</div>{% endfor %}
+</div>

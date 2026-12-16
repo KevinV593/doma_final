@@ -1,0 +1,30 @@
+{# Terminar contrato vigente (RF-57): se muestran propiedad, contraparte y vigencia antes de confirmar. #}
+<div class="modal fade ventana" id="ventana-terminar" tabindex="-1" aria-labelledby="ventana-terminar-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered ventana__dialogo--media">
+    <form method="post" action="{% url 'contratos:terminar' propiedad.codigo vigente.pk %}" class="modal-content ventana__contenido">
+      {% csrf_token %}
+      <div class="ventana__cabecera">
+        <div class="d-flex align-items-center gap-3">
+          <span class="ventana__icono ventana__icono--peligro" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg></span>
+          <div>
+            <h2 class="ventana__titulo" id="ventana-terminar-titulo">Terminar contrato</h2>
+            <p class="ventana__subtitulo">Desde la confirmación el contrato deja de estar vigente.</p>
+          </div>
+        </div>
+        <button type="button" class="ventana__cerrar" data-bs-dismiss="modal" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="modal-body ventana__cuerpo">
+        <dl class="descripciones">
+          <div><dt>Propiedad</dt><dd>{{ propiedad.codigo }}<small>{{ propiedad.direccion }}</small></dd></div>
+          <div><dt>{{ vigente.get_tipo_contraparte_display }}</dt><dd>{{ vigente.contraparte }}<small>{{ vigente.get_modalidad_display }}</small></dd></div>
+          <div><dt>Vigencia</dt><dd>{{ vigente.fecha_inicio|date:"d/m/Y" }} – {% if vigente.fecha_fin %}{{ vigente.fecha_fin|date:"d/m/Y" }}{% else %}sin vencimiento{% endif %}</dd></div>
+          <div><dt>Nueva fecha de fin</dt><dd>{{ hoy|date:"d/m/Y" }}<small>Hoy, de solo lectura</small></dd></div>
+        </dl>
+      </div>
+      <div class="ventana__pie">
+        <button type="button" class="btn btn-doma-secundario" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-doma-peligro-lleno">Terminar contrato</button>
+      </div>
+    </form>
+  </div>
+</div>
