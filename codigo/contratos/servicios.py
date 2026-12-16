@@ -1,22 +1,17 @@
 """Registro, versiones y terminación de contratos (RF-31 a RF-40, RF-57)."""
 import calendar
-import hashlib
-import uuid
 from datetime import date
 
 from django.core.exceptions import ValidationError
-from django.core.files.base import ContentFile
-from django.core.files.storage import default_storage
 from django.db import IntegrityError, transaction
 from django.db.models import Max, Q
 from django.utils import timezone
 
+from comun.archivos import leer_adjunto
 from inventario.models import Bien, EstadoInventario, Inventario
 
 from .models import AdministradorExterno, Contrato, Entrega, Inquilino, Modalidad, TipoContraparte, VersionContrato
 
-TAMANIO_MAXIMO_PDF = 10 * 1024 * 1024
-CLAVE_SESION_ADJUNTOS = "contratos_adjuntos"
 MENSAJE_SUPERPOSICION = "La vigencia se superpone con la de otro contrato de esta propiedad."
 
 
@@ -66,50 +61,12 @@ def bienes_actuales(propiedad):
     )
 
 
-# Adjuntos en espera de confirmación ---------------------------------------------------------------
-# El navegador no conserva el archivo elegido al volver a mostrar la página, así que el PDF validado se
-# guarda aparte hasta que el usuario confirma. La sesión guarda qué archivos son suyos.
-
-
-def guardar_adjunto_pendiente(request, archivo):
-    contenido = b"".join(archivo.chunks())
-    token = uuid.uuid4().hex
-    ruta = default_storage.save(f"contratos/pendientes/{token}.pdf", ContentFile(contenido))
-    adjuntos = request.session.get(CLAVE_SESION_ADJUNTOS, {})
-    # Se conservan solo los más recientes para no acumular archivos de registros abandonados.
-    for viejo in list(adjuntos)[:-4]:
-        default_storage.delete(adjuntos.pop(viejo)["ruta"])
-    adjuntos[token] = {
-        "ruta": ruta,
-        "nombre": archivo.name[-255:],
-        "sha256": hashlib.sha256(contenido).hexdigest(),
-    }
-    request.session[CLAVE_SESION_ADJUNTOS] = adjuntos
-    return {"token": token, **adjuntos[token]}
-
-
-def obtener_adjunto_pendiente(request, token):
-    datos = request.session.get(CLAVE_SESION_ADJUNTOS, {}).get(token or "")
-    if not datos or not default_storage.exists(datos["ruta"]):
-        return None
-    return {"token": token, **datos}
-
-
-def descartar_adjunto_pendiente(request, adjunto):
-    adjuntos = request.session.get(CLAVE_SESION_ADJUNTOS, {})
-    adjuntos.pop(adjunto["token"], None)
-    request.session[CLAVE_SESION_ADJUNTOS] = adjuntos
-    default_storage.delete(adjunto["ruta"])
-
-
 def _nueva_version(contrato, numero, fecha_efectiva, fecha_fin, adjunto, entrega, usuario):
     propiedad = contrato.propiedad
     # Se bloquea el inventario para que su estado no cambie entre la lectura y el guardado (RF-36).
     inventario = Inventario.objects.select_for_update().get(propiedad=propiedad)
     if entrega == Entrega.CON_ENTREGA and not bienes_actuales(propiedad).exists():
         raise ValidationError("La propiedad ya no tiene bienes en el inventario: elige «Sin entrega de bienes».")
-    with default_storage.open(adjunto["ruta"], "rb") as origen:
-        contenido = origen.read()
     version = VersionContrato(
         contrato=contrato,
         titularidad=propiedad.titularidad_vigente,
@@ -122,7 +79,7 @@ def _nueva_version(contrato, numero, fecha_efectiva, fecha_fin, adjunto, entrega
         inventario_pendiente=inventario.estado == EstadoInventario.PENDIENTE_REVISION,
         registrado_por=usuario,
     )
-    version.documento.save(adjunto["nombre"], ContentFile(contenido), save=False)
+    version.documento.save(adjunto["nombre"], leer_adjunto(adjunto), save=False)
     version.save()
     return version
 

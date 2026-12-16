@@ -363,3 +363,17 @@ fieldset.campo legend { float: none; width: auto; margin-bottom: .375rem; }
 .aviso--pendiente { background: #fff4e0; border-color: #f0d29a; color: #6b4100; padding-right: 1rem; }
 @media (max-width: 575.98px) { .comparativa__fila { grid-template-columns: 1fr 1fr; } .comparativa__titulo { grid-column: 1 / -1; } }
 .panel.p-0 { overflow: hidden; }
+
+/* Incidencias (RF-41 a RF-47) */
+.estado-incidencia { display: inline-block; padding: .15rem .65rem; border-radius: 999px; font-size: .8rem; font-weight: 500; }
+.estado-incidencia--activa { background: var(--doma-morado-claro); color: var(--doma-morado); }
+.estado-incidencia--anulada { background: #f1eff4; color: var(--doma-texto-medio); text-decoration: line-through; }
+.fila-anulada td { color: var(--doma-texto-medio); }
+.celda-descripcion { max-width: 22rem; }
+.descripcion-incidencia { font-size: .9375rem; background: var(--doma-fondo-lateral); border: 1px solid var(--doma-borde); border-radius: .75rem; padding: .75rem 1rem; }
+.descripciones__ancha { grid-column: 1 / -1; }
+.descripciones dd a { display: inline-block; margin-top: .25rem; font-weight: 500; }
+.tabla-incidencias thead th { white-space: nowrap; }
+.tabla-incidencias thead th:first-child, .tabla-incidencias tbody td:first-child { padding-left: 1.75rem; }
+.tabla-incidencias thead th:last-child, .tabla-incidencias tbody td:last-child { padding-right: 1.75rem; }
+.tabla-incidencias .celda-descripcion { min-width: 16rem; }

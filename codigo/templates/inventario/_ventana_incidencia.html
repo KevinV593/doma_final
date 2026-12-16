@@ -1,0 +1,87 @@
+{# Registrar (RF-41 a RF-43) o editar (RF-46) una incidencia #}
+{% with f=form_incidencia e=incidencia_editada %}
+<div class="modal fade ventana" id="ventana-incidencia" tabindex="-1" aria-labelledby="ventana-incidencia-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable ventana__dialogo--ancha">
+    <form method="post" action="{% if e %}{% url 'incidencias:editar' propiedad.codigo e.pk %}{% else %}{% url 'incidencias:nueva' propiedad.codigo %}{% endif %}" enctype="multipart/form-data" class="modal-content ventana__contenido" novalidate>
+      {% csrf_token %}
+      <div class="ventana__cabecera">
+        <div class="d-flex align-items-center gap-3">
+          <span class="ventana__icono" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20zM12 10v4M12 17h.01"/></svg></span>
+          <div>
+            <h2 class="ventana__titulo" id="ventana-incidencia-titulo">{% if e %}Editar incidencia{% else %}Registrar incidencia{% endif %}</h2>
+            <p class="ventana__subtitulo">{% if e %}Si cambias la fecha, se actualiza el contrato asociado.{% else %}El responsable, el monto y la factura pueden completarse después.{% endif %}</p>
+          </div>
+        </div>
+        <button type="button" class="ventana__cerrar" data-bs-dismiss="modal" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="modal-body ventana__cuerpo">
+        {% if f.non_field_errors %}{% include "usuarios/_alerta_error.html" with texto=f.non_field_errors.0 %}{% endif %}
+        <div class="titular-fijo">
+          <span>{{ propiedad.codigo }}{% if propiedad.identificador_unidad %} · {{ propiedad.identificador_unidad }}{% endif %} · {{ propiedad.direccion }}</span>
+          <span class="titular-fijo__nota">Propiedad</span>
+        </div>
+        <section class="ventana__seccion">
+          <h3 class="ventana__seccion-titulo">1. Qué ocurrió</h3>
+          <div class="row g-3">
+            <div class="col-md-5">{% include "propiedades/_campo.html" with campo=f.fecha_ocurrencia obligatorio=True tipo="date" %}</div>
+            <div class="col-md-7">
+              <fieldset class="campo">
+                <legend class="campo__etiqueta">Afectó a <span class="campo__obligatorio">*</span></legend>
+                <div class="opciones" role="radiogroup">
+                  <label class="opcion"><input type="radio" name="afecta" value="inmueble" data-afecta{% if f.afecta.value == "inmueble" %} checked{% endif %}><span>Inmueble</span></label>
+                  <label class="opcion"><input type="radio" name="afecta" value="bien" data-afecta{% if f.afecta.value == "bien" %} checked{% endif %}><span>Un bien del inventario</span></label>
+                </div>
+                {% for error in f.afecta.errors %}<div class="campo-error">{{ error }}</div>{% endfor %}
+              </fieldset>
+            </div>
+            <div class="col-12" data-bloque-bien{% if f.afecta.value != "bien" %} hidden{% endif %}>
+              <div class="campo">
+                <label for="id_bien" class="campo__etiqueta">Bien afectado <span class="campo__obligatorio">*</span></label>
+                <select name="bien" id="id_bien" class="form-select campo__control{% if f.bien.errors %} is-invalid{% endif %}">
+                  {% for valor, texto in f.bien.field.choices %}<option value="{{ valor }}"{% if f.bien.value|stringformat:"s" == valor|stringformat:"s" %} selected{% endif %}>{{ texto }}</option>{% endfor %}
+                </select>
+                {% for error in f.bien.errors %}<div class="campo-error">{{ error }}</div>{% endfor %}
+                {% if f.bien.field.queryset.count == 0 %}<div class="campo__ayuda">El inventario no tiene bienes registrados.</div>{% endif %}
+              </div>
+            </div>
+            <div class="col-12">
+              <div class="campo">
+                <label for="id_descripcion" class="campo__etiqueta">Descripción <span class="campo__obligatorio">*</span></label>
+                <textarea name="descripcion" id="id_descripcion" rows="3" class="form-control campo__control{% if f.descripcion.errors %} is-invalid{% endif %}" placeholder="Ej. Filtración en el techo del baño">{{ f.descripcion.value|default_if_none:'' }}</textarea>
+                {% for error in f.descripcion.errors %}<div class="campo-error">{{ error }}</div>{% endfor %}
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="ventana__seccion">
+          <h3 class="ventana__seccion-titulo">2. Responsable y costo <span class="text-secondary fw-normal small">(opcional)</span></h3>
+          <div class="row g-3">
+            <div class="col-md-7">{% include "propiedades/_campo.html" with campo=f.responsable marcador="Ej. Inquilino o proveedor" %}</div>
+            <div class="col-md-5">{% include "propiedades/_campo.html" with campo=f.monto_danio prefijo="USD" decimal=True marcador="0,00" ayuda="Déjalo vacío si aún no se conoce." %}</div>
+            <div class="col-12">
+              <div class="campo">
+                <span class="campo__etiqueta">Factura en PDF</span>
+                <label class="adjunto-pdf{% if f.factura_archivo.errors %} adjunto-pdf--error{% endif %}" for="id_factura_archivo">
+                  <span class="adjunto-pdf__icono" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H6v18h12V7zM14 3v4h4M12 11v6M9 14l3-3 3 3"/></svg></span>
+                  <span class="adjunto-pdf__texto">
+                    <strong data-nombre-pdf>{% if adjunto_factura %}{{ adjunto_factura.nombre }}{% elif e.factura %}Factura actual adjunta{% else %}Selecciona la factura{% endif %}</strong>
+                    <span>{% if adjunto_factura or e.factura %}Elige otro archivo solo si quieres reemplazarla.{% else %}Formato aceptado: PDF (.pdf) · Tamaño máximo permitido: 10 MB{% endif %}</span>
+                  </span>
+                  <span class="btn btn-doma-secundario btn-sm adjunto-pdf__boton">Examinar</span>
+                  <input type="file" name="factura_archivo" id="id_factura_archivo" accept="application/pdf,.pdf" class="visually-hidden" data-archivo-pdf>
+                </label>
+                <input type="hidden" name="factura_token" value="{{ adjunto_factura.token|default:'' }}">
+                {% for error in f.factura_archivo.errors %}<div class="campo-error">{{ error }}</div>{% endfor %}
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div class="ventana__pie">
+        <button type="button" class="btn btn-doma-secundario" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-primary btn-doma">{% if e %}Guardar cambios{% else %}Registrar incidencia{% endif %}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endwith %}

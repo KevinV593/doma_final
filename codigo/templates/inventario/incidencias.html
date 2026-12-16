@@ -1,0 +1,96 @@
+{% extends "comun/app_base.html" %}
+{% block titulo %}Incidencias · {{ propiedad.codigo }}{% endblock %}
+{% block pagina %}
+<a href="{% url 'propiedades:ficha' propiedad.codigo %}" class="enlace-volver">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+  Volver a la ficha
+</a>
+
+<div class="ficha-cabecera">
+  <div>
+    <div class="ficha-cabecera__titulo">
+      <h1 class="pagina__titulo mb-0">Incidencias</h1>
+      <span class="chip-borde chip-borde--suave">{{ propiedad.codigo }}{% if propiedad.identificador_unidad %} · {{ propiedad.identificador_unidad }}{% endif %}</span>
+      {% if not gestionable %}<span class="estado-pill estado-pill--baja">Dada de baja</span>{% endif %}
+    </div>
+    <p class="pagina__subtitulo mb-0 mt-1">{{ propiedad.direccion }}</p>
+  </div>
+  {% if gestionable %}
+  <button type="button" class="btn btn-primary btn-doma" data-bs-toggle="modal" data-bs-target="#ventana-incidencia">
+    <svg viewBox="0 0 24 24" aria-hidden="true" class="btn-doma__icono"><path d="M12 5v14M5 12h14"/></svg>
+    Registrar incidencia
+  </button>
+  {% endif %}
+</div>
+
+<div class="chips-estado mb-3" role="group" aria-label="Estado de la incidencia">
+  <a href="?" class="chip{% if not filtro %} activo{% endif %}">Todas</a>
+  <a href="?estado=activa" class="chip{% if filtro == 'activa' %} activo{% endif %}">Activas</a>
+  <a href="?estado=anulada" class="chip{% if filtro == 'anulada' %} activo{% endif %}">Anuladas</a>
+</div>
+
+<section class="panel p-0">
+  {% if incidencias %}
+  <div class="table-responsive">
+    <table class="table tabla-doma tabla-doma--compacta tabla-incidencias align-middle mb-0">
+      <thead>
+        <tr><th scope="col">Fecha</th><th scope="col">Descripción</th><th scope="col">Afectado</th><th scope="col">Contrato</th><th scope="col" class="text-end">Monto del daño</th><th scope="col">Estado</th><th scope="col"><span class="visually-hidden">Ver</span></th></tr>
+      </thead>
+      <tbody>
+        {% for i in incidencias %}
+        <tr{% if i.estado == "anulada" %} class="fila-anulada"{% endif %}>
+          <td class="text-nowrap">{{ i.fecha_ocurrencia|date:"d/m/Y" }}</td>
+          <td class="celda-descripcion">{{ i.descripcion|truncatechars:80 }}</td>
+          <td>{% if i.bien %}<span class="fw-semibold">{{ i.bien.nombre }}</span>{% if i.bien.retirado_en %} <span class="small text-secondary">(retirado)</span>{% endif %}{% else %}Inmueble{% endif %}</td>
+          <td class="small">{% if i.version_contrato %}{{ i.version_contrato.contrato.contraparte }}<div class="text-secondary">Versión {{ i.version_contrato.numero }}</div>{% else %}<span class="text-secondary">Sin contrato</span>{% endif %}</td>
+          <td class="text-end text-nowrap">{% if i.monto_danio is not None %}USD {{ i.monto_danio|floatformat:"2g" }}{% else %}<span class="text-secondary">Por definir</span>{% endif %}</td>
+          <td><span class="estado-incidencia estado-incidencia--{{ i.estado }}">{{ i.get_estado_display }}</span></td>
+          <td class="text-end"><a href="?ver={{ i.pk }}{% if filtro %}&estado={{ filtro }}{% endif %}" class="enlace-detalle">Ver</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="vacio text-center m-4">
+    <p class="fw-semibold mb-1">{% if filtro %}No hay incidencias {{ filtro }}s.{% else %}Todavía no hay incidencias registradas.{% endif %}</p>
+    {% if gestionable and not filtro %}<p class="text-secondary small mb-0">Registra los daños del inmueble o de sus bienes con «Registrar incidencia».</p>{% endif %}
+  </div>
+  {% endif %}
+</section>
+
+{% if gestionable %}{% include "inventario/_ventana_incidencia.html" %}{% endif %}
+{% if detalle %}{% include "inventario/_detalle_incidencia.html" with i=detalle %}{% endif %}
+{% if anulada %}{% include "inventario/_ventana_anular.html" with i=anulada %}{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+  (function () {
+    const mostrar = function (id) { const v = document.getElementById(id); if (v) { bootstrap.Modal.getOrCreateInstance(v).show(); } };
+    const afecta = document.querySelectorAll("[data-afecta]");
+    const bloqueBien = document.querySelector("[data-bloque-bien]");
+    afecta.forEach(function (radio) {
+      radio.addEventListener("change", function () { bloqueBien.hidden = radio.value !== "bien"; });
+    });
+    document.querySelectorAll("[data-archivo-pdf]").forEach(function (entrada) {
+      entrada.addEventListener("change", function () {
+        if (entrada.files.length) { entrada.closest(".adjunto-pdf").querySelector("[data-nombre-pdf]").textContent = entrada.files[0].name; }
+      });
+    });
+    {% if ventana == "incidencia" %}mostrar("ventana-incidencia");{% endif %}
+    {% if ventana == "detalle" %}mostrar("ventana-detalle");{% endif %}
+    {% if ventana == "anular" %}mostrar("ventana-anular");{% endif %}
+    // Al cerrar una ventana abierta por enlace, volver al listado.
+    ["ventana-incidencia", "ventana-detalle", "ventana-anular"].forEach(function (id) {
+      const ventana = document.getElementById(id);
+      if (!ventana) { return; }
+      ventana.addEventListener("hidden.bs.modal", function () {
+        if (document.querySelector(".modal.show")) { return; }
+        if (location.search.match(/ver=|nueva|editar|anular/)) {
+          location.href = "{% url 'incidencias:listado' propiedad.codigo %}{% if filtro %}?estado={{ filtro }}{% endif %}";
+        }
+      });
+    });
+  })();
+</script>
+{% endblock %}

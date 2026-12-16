@@ -27,6 +27,10 @@
       <svg viewBox="0 0 24 24" aria-hidden="true" class="btn-doma__icono"><path d="M14 3H6v18h12V7zM14 3v4h4M9 12h6M9 16h4"/></svg>
       Contratos
     </a>
+    <a href="{% url 'incidencias:listado' p.codigo %}" class="btn btn-doma-secundario">
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="btn-doma__icono"><path d="M12 3 2 20h20zM12 10v4M12 17h.01"/></svg>
+      Incidencias
+    </a>
   {% if activa %}
     {% if puede_cambiar_titular %}
     <button type="button" class="btn btn-doma-secundario" data-bs-toggle="modal" data-bs-target="#ventana-titular">

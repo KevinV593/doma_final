@@ -6,7 +6,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 from django.utils import timezone
 
-from comun.pruebas import PruebaBase, cambiar_titular, crear_contrato, crear_propiedad, crear_usuario, momento
+from comun.pruebas import PruebaBase, cambiar_titular, crear_contrato, crear_propiedad, crear_usuario
 from contratos.models import AdministradorExterno, Contrato, Entrega, Inquilino, VersionContrato
 from contratos.servicios import sumar_meses
 from inventario.models import Bien, EstadoInventario
@@ -83,7 +83,7 @@ class RegistrarContratoTests(ContratosVistaBase):
         self.assertTrue(version.inventario_pendiente)
         self.assertEqual(version.documento_nombre, "contrato.pdf")
         self.assertEqual(len(version.sha256), 64)
-        self.assertEqual(self.client.session["contratos_adjuntos"], {})
+        self.assertEqual(self.client.session["adjuntos_pendientes"], {})
 
     def test_contraparte_existente_se_reutiliza_sin_distinguir_tildes(self):
         Inquilino.obtener_o_crear("Camila Valencia")
