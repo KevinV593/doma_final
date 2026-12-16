@@ -1,8 +1,7 @@
 from django.conf import settings
 from django.db import models
-from django.db.models import F, Q, Value
+from django.db.models import Q
 from django.db.models.functions import Lower
-from django.db.models.lookups import Exact
 
 from contratos.models import VersionContrato
 from propiedades.models import Propiedad, Titularidad
@@ -69,7 +68,8 @@ class Bien(models.Model):
     cantidad = models.PositiveIntegerField()
     estado_conservacion = models.CharField("estado de conservación", max_length=7, choices=EstadoConservacion.choices)
     valor_unitario = models.DecimalField("valor unitario (USD)", max_digits=14, decimal_places=2)
-    atributos = models.JSONField(default=dict, blank=True)
+    # Evidencia del estado actual del bien. Se guarda como JPEG reducido y sin metadatos.
+    fotografia = models.ImageField(upload_to="bienes/%Y/%m/", blank=True)
     retirado_en = models.DateTimeField(null=True, blank=True)
     retirado_por = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="+"
@@ -86,13 +86,6 @@ class Bien(models.Model):
             models.CheckConstraint(condition=Q(valor_unitario__gte=0), name="bien_valor_no_negativo"),
             models.CheckConstraint(
                 condition=Q(estado_conservacion__in=EstadoConservacion.values), name="bien_estado_conservacion_valido"
-            ),
-            models.CheckConstraint(
-                condition=Exact(
-                    models.Func(F("atributos"), function="jsonb_typeof", output_field=models.CharField()),
-                    Value("object"),
-                ),
-                name="bien_atributos_objeto",
             ),
             models.CheckConstraint(
                 condition=(Q(retirado_en__isnull=True) & Q(retirado_por__isnull=True))

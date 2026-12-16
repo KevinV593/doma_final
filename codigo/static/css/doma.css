@@ -285,8 +285,6 @@ a.app__enlace:hover { background: var(--doma-fondo-lateral); color: var(--doma-m
 .resumen-inventario strong { font-size: 1.375rem; font-weight: 600; }
 .resumen-inventario__total { background: var(--doma-fondo-lateral) !important; border-color: #d6c9ea !important; }
 .resumen-inventario__total strong { color: var(--doma-morado); }
-.atributos { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: .25rem; }
-.atributo { font-size: .72rem; background: var(--doma-fondo-lateral); border: 1px solid var(--doma-borde); border-radius: 999px; padding: .05rem .5rem; color: var(--doma-texto-medio); }
 .conservacion { font-size: .8rem; font-weight: 500; padding: .1rem .55rem; border-radius: 999px; }
 .conservacion--nuevo { background: #e6f4ea; color: #1e6b33; }
 .conservacion--bueno { background: var(--doma-morado-claro); color: var(--doma-morado); }
@@ -301,8 +299,6 @@ a.app__enlace:hover { background: var(--doma-fondo-lateral); color: var(--doma-m
 .chip--pequeno { padding: .3rem .8rem; font-size: .8125rem; background: #fff; }
 .enlace-boton { border: 0; background: none; color: var(--doma-acento); font-weight: 600; font-size: .875rem; padding: 0; }
 .enlace-boton:hover { color: var(--doma-morado); text-decoration: underline; }
-.atributos-lista { display: flex; flex-direction: column; gap: .5rem; }
-.atributo-fila { display: grid; grid-template-columns: 1fr 1.5fr auto; gap: .5rem; align-items: center; }
 
 /* Contratos (RF-31 a RF-40, RF-57) */
 .opciones { display: flex; flex-wrap: wrap; gap: .5rem; }
@@ -414,3 +410,12 @@ fieldset.campo legend { float: none; width: auto; margin-bottom: .375rem; }
 .pagos-incidencia__monto { font-weight: 600; white-space: nowrap; }
 .pagos-incidencia__monto--ingreso { color: #1b7a43; }
 .pagos-incidencia__monto--egreso { color: var(--doma-error); }
+
+/* Fotografía del bien */
+.foto-bien { display: flex; align-items: center; gap: 1rem; padding: .75rem; border: 1px solid var(--doma-borde, #ece8f1); border-radius: .75rem; background: var(--doma-fondo-lateral); }
+.foto-bien__imagen { width: 6rem; height: 6rem; object-fit: cover; border-radius: .5rem; background: #fff; }
+.foto-bien__info { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem; min-width: 0; }
+.foto-bien__info strong { font-size: .875rem; overflow-wrap: anywhere; }
+.enlace-boton--peligro { color: var(--doma-error) !important; }
+.miniatura-bien { flex-shrink: 0; display: inline-block; margin-right: .35rem; vertical-align: middle; }
+.miniatura-bien img { width: 2.25rem; height: 2.25rem; object-fit: cover; border-radius: .4rem; border: 1px solid var(--doma-borde, #ece8f1); }

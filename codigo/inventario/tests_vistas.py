@@ -46,39 +46,35 @@ class InventarioVistaTests(PruebaBase):
         self.assertIsNone(bien.zona)
         self.assertEqual(bien.valor_total, Decimal("400"))
 
-    def test_agregar_bien_con_atributos_pasa_a_con_bienes(self):
+    def test_agregar_bien_pasa_a_con_bienes(self):
         zona = Zona.objects.create(inventario=self.inv, nombre="Sala")
-        datos = {**BIEN, "zona": zona.pk, "atributo_nombre": ["Material", "", "Color"], "atributo_valor": ["madera", "", "gris"]}
-        self.client.post(self.u("nuevo_bien"), datos)
+        self.client.post(self.u("nuevo_bien"), {**BIEN, "zona": zona.pk})
         bien = Bien.objects.get()
         self.assertEqual(bien.nombre, "Sofá cama")
-        self.assertEqual(bien.atributos, {"Material": "madera", "Color": "gris"})
+        self.assertEqual(bien.zona, zona)
         self.inv.refresh_from_db()
         self.assertEqual(self.inv.estado, EstadoInventario.CON_BIENES)
         r = self.client.get(self.u("ver"))
         self.assertContains(r, "USD 301")  # 2 × 150,50
-        self.assertContains(r, "Material: madera")
 
     def test_validaciones_del_bien(self):
         r = self.client.post(self.u("nuevo_bien"), {**BIEN, "cantidad": "0", "valor_unitario": "-1"})
         self.assertContains(r, "La cantidad debe ser un número entero mayor que cero.")
         self.assertContains(r, "El valor no puede ser negativo.")
-        r = self.client.post(self.u("nuevo_bien"), {**BIEN, "atributo_nombre": ["Material"], "atributo_valor": [""]})
-        self.assertContains(r, "Cada atributo necesita nombre y valor.")
         otra = crear_propiedad(self.admin, self.duenio)
         zona_ajena = Zona.objects.create(inventario=otra.inventario, nombre="Sala")
         r = self.client.post(self.u("nuevo_bien"), {**BIEN, "zona": zona_ajena.pk})
         self.assertEqual(r.status_code, 200)
         self.assertFalse(Bien.objects.exists())
 
-    def test_editar_bien_y_quitar_atributos(self):
+    def test_editar_bien(self):
         bien = Bien.objects.create(inventario=self.inv, nombre="Mesa", cantidad=1, estado_conservacion="bueno",
-                                   valor_unitario=Decimal("80"), atributos={"Material": "pino"})
+                                   valor_unitario=Decimal("80"))
         r = self.client.get(self.u("ver") + f"?editar_bien={bien.pk}")
-        self.assertContains(r, 'value="pino"')
+        self.assertContains(r, 'value="Mesa"')
         self.client.post(self.u("editar_bien", bien.pk), {**BIEN, "nombre": "Mesa grande", "cantidad": "3"})
         bien.refresh_from_db()
-        self.assertEqual((bien.nombre, bien.cantidad, bien.atributos), ("Mesa grande", 3, {}))
+        self.assertEqual((bien.nombre, bien.cantidad), ("Mesa grande", 3))
 
     def test_retirar_ultimo_bien_vuelve_a_pendiente_o_sin_bienes(self):
         b1 = Bien.objects.create(inventario=self.inv, nombre="Mesa", cantidad=1, estado_conservacion="bueno", valor_unitario=1)
@@ -94,13 +90,15 @@ class InventarioVistaTests(PruebaBase):
         self.assertEqual(self.inv.estado, EstadoInventario.SIN_BIENES)
 
     def test_bien_con_incidencia_se_conserva_como_retirado(self):
-        bien = Bien.objects.create(inventario=self.inv, nombre="Refrigeradora", cantidad=1, estado_conservacion="bueno", valor_unitario=1)
+        bien = Bien.objects.create(inventario=self.inv, nombre="Congelador industrial", cantidad=1, estado_conservacion="bueno", valor_unitario=1)
         Incidencia.objects.create(propiedad=self.prop, titularidad=self.prop.titularidad_vigente, fecha_ocurrencia=date(2026, 3, 1),
                                   descripcion="Golpe", afecta=Afecta.BIEN, bien=bien, registrado_por=self.duenio)
         self.client.post(self.u("eliminar_registro"))
         bien.refresh_from_db()
         self.assertIsNotNone(bien.retirado_en)
-        self.assertNotContains(self.client.get(self.u("ver")), "Refrigeradora")
+        r = self.client.get(self.u("ver"))
+        self.assertEqual(r.context["cantidad_bienes"], 0)
+        self.assertNotContains(r, "Congelador industrial")  # ni en la tabla ni en las sugerencias
 
     def test_confirmar_sin_bienes_y_eliminar_registro(self):
         self.client.post(self.u("sin_bienes"))

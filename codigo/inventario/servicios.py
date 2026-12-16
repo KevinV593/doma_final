@@ -4,7 +4,7 @@ from django.utils import timezone
 
 from propiedades.models import TipoPropiedad
 
-from .models import Bien, EstadoInventario
+from .models import Bien, EstadoInventario, Zona
 
 # Sugerencias de zonas por tipo de propiedad (RF-22). Catálogo fijo de la aplicación.
 SUGERENCIAS_ZONAS = {
@@ -12,6 +12,34 @@ SUGERENCIAS_ZONAS = {
     TipoPropiedad.DEPARTAMENTO: ["Sala", "Comedor", "Cocina", "Dormitorio", "Baño", "Balcón"],
     TipoPropiedad.LOCAL_COMERCIAL: ["Atención al cliente", "Exhibición", "Caja", "Bodega", "Oficina", "Área de trabajo"],
 }
+
+
+# Bienes más comunes para autocompletar el nombre (en singular). El usuario puede escribir otro.
+SUGERENCIAS_BIENES = [
+    "Aire acondicionado", "Alfombra", "Armario", "Banco", "Cafetera", "Cama", "Cocina", "Colchón", "Cómoda",
+    "Cortina", "Escritorio", "Espejo", "Estantería", "Extractor de olores", "Horno", "Lámpara", "Lavadora",
+    "Lavavajillas", "Licuadora", "Mesa", "Mesa de centro", "Mesa de noche", "Microondas", "Mueble de TV",
+    "Persiana", "Refrigeradora", "Secadora", "Silla", "Sillón", "Sofá", "Televisor", "Ventilador",
+    "Vitrina", "Calefón", "Archivador", "Caja registradora", "Mostrador", "Perchero",
+]
+
+
+def sugerencias_de_bienes(inventario):
+    """Catálogo común más los nombres que ya se usaron en este inventario, sin repetir (sin distinguir mayúsculas)."""
+    vistos, resultado = set(), []
+    usados = Bien.objects.actuales().filter(inventario=inventario).values_list("nombre", flat=True).distinct()
+    for nombre in [*SUGERENCIAS_BIENES, *usados]:
+        if nombre.lower() not in vistos:
+            vistos.add(nombre.lower())
+            resultado.append(nombre)
+    return sorted(resultado, key=str.lower)
+
+
+def _borrar_archivo_al_confirmar(campo_archivo):
+    """Borra el archivo del disco solo si la transacción se confirma."""
+    nombre, storage = campo_archivo.name, campo_archivo.storage
+    if nombre:
+        transaction.on_commit(lambda: storage.delete(nombre))
 
 
 def _quitar_bien(bien, usuario, ahora):
@@ -22,12 +50,30 @@ def _quitar_bien(bien, usuario, ahora):
         bien.zona = None
         bien.save(update_fields=["retirado_en", "retirado_por", "zona"])
     else:
+        _borrar_archivo_al_confirmar(bien.fotografia)
         bien.delete()
 
 
 @transaction.atomic
-def guardar_bien(bien, usuario):
-    """Alta o edición de un bien. Con el primer bien el estado pasa a «Con bienes» (RF-23)."""
+def guardar_bien(bien, usuario, zona_nueva="", fotografia=None, nombre_fotografia="fotografia.jpg",
+                 quitar_fotografia=False):
+    """Alta o edición de un bien. Con el primer bien el estado pasa a «Con bienes» (RF-23).
+
+    zona_nueva: nombre de una zona creada desde el mismo formulario; si ya existe (sin distinguir
+    mayúsculas) se reutiliza. fotografia: JPEG ya procesado que reemplaza al anterior.
+    """
+    if zona_nueva:
+        bien.zona = (
+            bien.inventario.zonas.filter(nombre__iexact=zona_nueva).first()
+            or Zona.objects.create(inventario=bien.inventario, nombre=zona_nueva)
+        )
+    anterior = Bien.objects.get(pk=bien.pk).fotografia if bien.pk else None
+    if fotografia is not None:
+        bien.fotografia.save(nombre_fotografia, fotografia, save=False)
+    elif quitar_fotografia:
+        bien.fotografia = ""
+    if anterior and anterior.name != bien.fotografia.name:
+        _borrar_archivo_al_confirmar(anterior)
     bien.save()
     inventario = bien.inventario
     if inventario.estado != EstadoInventario.CON_BIENES:

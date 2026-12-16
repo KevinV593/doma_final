@@ -14,8 +14,10 @@
       {% for b in bienes %}
       <tr>
         <td>
-          <span class="fw-semibold">{{ b.nombre }}</span>
-          {% if b.atributos %}<div class="atributos">{% for clave, valor in b.atributos.items %}<span class="atributo">{{ clave }}: {{ valor }}</span>{% endfor %}</div>{% endif %}
+          <div class="d-flex align-items-center gap-2">
+            {% include "inventario/_miniatura_bien.html" %}
+            <span class="fw-semibold">{{ b.nombre }}</span>
+          </div>
         </td>
         <td class="text-end">{{ b.cantidad }}</td>
         <td><span class="conservacion conservacion--{{ b.estado_conservacion }}">{{ b.get_estado_conservacion_display }}</span></td>

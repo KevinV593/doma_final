@@ -27,10 +27,10 @@ def validar_pdf(archivo):
     return archivo
 
 
-def guardar_adjunto_pendiente(request, archivo):
+def guardar_adjunto_pendiente(request, archivo, extension=".pdf"):
     contenido = b"".join(archivo.chunks())
     token = uuid.uuid4().hex
-    ruta = default_storage.save(f"pendientes/{token}.pdf", ContentFile(contenido))
+    ruta = default_storage.save(f"pendientes/{token}{extension}", ContentFile(contenido))
     adjuntos = request.session.get(CLAVE_SESION, {})
     # Se conservan solo los más recientes para no acumular archivos de formularios abandonados.
     for viejo in list(adjuntos)[:-4]:
@@ -54,12 +54,12 @@ def descartar_adjunto_pendiente(request, adjunto):
     default_storage.delete(adjunto["ruta"])
 
 
-def adjunto_del_formulario(request, form, campo):
+def adjunto_del_formulario(request, form, campo, extension=".pdf"):
     """Guarda el PDF recién validado del formulario, o conserva el que ya estaba en espera (form.adjunto)."""
     archivo = getattr(form, "cleaned_data", {}).get(campo)
     if archivo:
         anterior = form.adjunto
-        form.adjunto = guardar_adjunto_pendiente(request, archivo)
+        form.adjunto = guardar_adjunto_pendiente(request, archivo, extension)
         if anterior:
             descartar_adjunto_pendiente(request, anterior)
     return form.adjunto

@@ -126,16 +126,42 @@
       confirmar.querySelector("[data-boton]").textContent = origen.dataset.boton;
       confirmar.querySelector("[data-ultimo]").hidden = !origen.dataset.ultimo;
     });
-    // Atributos opcionales del bien: agregar y quitar filas.
-    const lista = document.querySelector("[data-atributos]");
-    const plantilla = document.getElementById("plantilla-atributo");
-    document.querySelector("[data-agregar-atributo]").addEventListener("click", function () {
-      lista.appendChild(plantilla.content.cloneNode(true));
-      lista.lastElementChild.querySelector("input").focus();
+    // Zona del bien: elegir una existente o escribir una nueva (se crea al guardar el bien).
+    const campoZona = document.querySelector("[data-campo-zona]");
+    campoZona.querySelector("[data-alternar-zona]").addEventListener("click", function (evento) {
+      const boton = evento.currentTarget;
+      const existente = campoZona.querySelector("[data-zona-existente]");
+      const nueva = campoZona.querySelector("[data-zona-nueva]");
+      const aNueva = nueva.hidden;
+      nueva.hidden = nueva.disabled = !aNueva;
+      existente.hidden = existente.disabled = aNueva;
+      boton.textContent = aNueva ? boton.dataset.textoElegir : boton.dataset.textoNueva;
+      const etiqueta = campoZona.querySelector("[data-etiqueta-zona]");
+      etiqueta.textContent = aNueva ? "Nueva zona" : "Zona";
+      etiqueta.htmlFor = aNueva ? nueva.id : existente.id;
+      (aNueva ? nueva : existente).focus();
     });
-    lista.addEventListener("click", function (evento) {
-      const boton = evento.target.closest("[data-quitar-atributo]");
-      if (boton) { boton.closest(".atributo-fila").remove(); }
+    // Fotografía del bien: vista previa, cambiar o quitar.
+    const seccionFoto = document.querySelector("[data-seccion-foto]");
+    const archivoFoto = seccionFoto.querySelector("[data-archivo-foto]");
+    const vistaFoto = seccionFoto.querySelector("[data-vista-foto]");
+    const imagenFoto = seccionFoto.querySelector("[data-imagen-foto]");
+    archivoFoto.addEventListener("change", function () {
+      const archivo = archivoFoto.files[0];
+      if (!archivo) { return; }
+      imagenFoto.src = URL.createObjectURL(archivo);
+      imagenFoto.hidden = false;
+      seccionFoto.querySelector("[data-nombre-foto]").textContent = archivo.name;
+      seccionFoto.querySelector("[data-quitar-foto-valor]").value = "";
+      seccionFoto.querySelector("[data-texto-foto]").textContent = "Cambiar fotografía";
+      vistaFoto.hidden = false;
+    });
+    seccionFoto.querySelector("[data-quitar-foto]").addEventListener("click", function () {
+      archivoFoto.value = "";
+      seccionFoto.querySelector("input[name=fotografia_token]").value = "";
+      seccionFoto.querySelector("[data-quitar-foto-valor]").value = "on";
+      seccionFoto.querySelector("[data-texto-foto]").textContent = "+ Añadir fotografía";
+      vistaFoto.hidden = true;
     });
     // Sugerencias de zona (RF-22): un clic completa el nombre.
     document.querySelectorAll("[data-sugerencia]").forEach(function (chip) {
