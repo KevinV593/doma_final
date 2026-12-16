@@ -73,7 +73,7 @@
         <tr>
           <td class="text-nowrap">{{ m.fecha|date:"d/m/Y" }}</td>
           <td><span class="tipo-movimiento tipo-movimiento--{{ m.tipo }}">{{ m.get_tipo_display }}</span></td>
-          <td>{{ m.concepto }}{% if m.es_cobro_alquiler %}<div class="small text-secondary">Cobro de alquiler · {{ m.contrato.contraparte }}</div>{% endif %}</td>
+          <td>{{ m.concepto }}{% if m.es_cobro_alquiler %}<div class="small text-secondary">Cobro de alquiler · {{ m.contrato.contraparte }}</div>{% elif m.incidencia_id %}<div class="small text-secondary">Pago de incidencia · paga el {{ m.incidencia.get_responsable_display|lower }}</div>{% endif %}</td>
           <td class="text-end text-nowrap fw-semibold monto-{{ m.tipo }}">{% if m.tipo == "egreso" %}− {% endif %}USD {{ m.monto|floatformat:"2g" }}</td>
           <td>{% if m.comprobante %}<a href="{% url 'finanzas:comprobante' propiedad.codigo m.pk %}" class="enlace-suave text-nowrap"><span class="archivo-pdf" aria-hidden="true">PDF</span> Descargar</a>{% else %}<span class="text-secondary small">Sin comprobante</span>{% endif %}</td>
           <td class="text-end text-nowrap">

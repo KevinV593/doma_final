@@ -22,15 +22,36 @@
         <dl class="descripciones">
           <div><dt>Afectado</dt><dd>{% if i.bien %}{{ i.bien.nombre }}<small>{% if i.bien.zona %}{{ i.bien.zona.nombre }}{% else %}Sin zona{% endif %}{% if i.bien.retirado_en %} · retirado del inventario{% endif %}</small>{% else %}Inmueble{% endif %}</dd></div>
           <div><dt>Estado</dt><dd><span class="estado-incidencia estado-incidencia--{{ i.estado }}">{{ i.get_estado_display }}</span></dd></div>
-          <div><dt>Responsable</dt><dd>{{ i.responsable|default:"Sin registrar" }}</dd></div>
+          <div><dt>Quién paga</dt><dd>{{ i.get_responsable_display|default:"Por definir" }}{% if i.responsable %}<small>El pago se registra como {% if i.responsable == "inquilino" %}ingreso{% else %}egreso{% endif %}</small>{% endif %}</dd></div>
           <div><dt>Monto del daño</dt><dd>{% if i.monto_danio is not None %}USD {{ i.monto_danio|floatformat:"2g" }}{% else %}Por definir{% endif %}</dd></div>
           <div><dt>Factura</dt><dd>{% if i.factura %}<a href="{% url 'incidencias:factura' propiedad.codigo i.pk %}" class="enlace-suave"><span class="archivo-pdf" aria-hidden="true">PDF</span> Descargar factura</a>{% else %}Sin factura{% endif %}</dd></div>
           <div><dt>Contrato en esa fecha</dt><dd>{% if i.version_contrato %}{% with v=i.version_contrato %}{{ v.contrato.contraparte }}<small>Versión {{ v.numero }} · desde {{ v.fecha_efectiva|date:"d/m/Y" }} · {{ v.get_entrega_display }}</small><a href="{% url 'contratos:pdf' propiedad.codigo v.contrato_id v.numero %}" class="enlace-suave small"><span class="archivo-pdf" aria-hidden="true">PDF</span> {{ v.documento_nombre|truncatechars:28 }}</a>{% endwith %}{% else %}Sin contrato vigente{% endif %}</dd></div>
         </dl>
+        <section class="pagos-incidencia">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <h3 class="ventana__seccion-titulo mb-0">Pagos registrados</h3>
+            <span class="text-secondary small">Pagado USD {{ total_pagado|floatformat:"2g" }}{% if i.monto_danio is not None %} de USD {{ i.monto_danio|floatformat:"2g" }}{% endif %}</span>
+          </div>
+          {% if pagos %}
+          <ul class="list-unstyled mb-0 pagos-incidencia__lista">
+            {% for p in pagos %}
+            <li>
+              <a href="{% url 'finanzas:movimientos' %}?propiedad={{ propiedad.codigo }}&mes={{ p.fecha|date:'Y-m' }}" class="enlace-suave">{{ p.fecha|date:"d/m/Y" }} · {{ p.concepto }}</a>
+              <span class="pagos-incidencia__monto pagos-incidencia__monto--{{ p.tipo }}">{% if p.tipo == "ingreso" %}+{% else %}−{% endif %} USD {{ p.monto|floatformat:"2g" }}</span>
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="text-secondary small mb-0">{% if i.responsable %}Todavía no hay pagos de esta incidencia en Movimientos.{% else %}Indica quién paga el daño para poder registrar el pago.{% endif %}</p>
+          {% endif %}
+        </section>
       </div>
       {% if detalle_modificable %}
       <div class="ventana__pie">
         <a href="?anular={{ i.pk }}" class="btn btn-doma-peligro">Anular</a>
+        {% if puede_pagar %}
+        <a href="{% url 'finanzas:movimientos' %}?propiedad={{ propiedad.codigo }}&nuevo=1&incidencia={{ i.pk }}" class="btn btn-doma-secundario">Registrar pago</a>
+        {% endif %}
         <a href="?editar={{ i.pk }}" class="btn btn-primary btn-doma">
           <svg viewBox="0 0 24 24" aria-hidden="true" class="btn-doma__icono"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>
           Editar

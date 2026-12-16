@@ -114,6 +114,13 @@ class Afecta(models.TextChoices):
     BIEN = "bien", "Bien"
 
 
+class Responsable(models.TextChoices):
+    """Quién paga el daño: define si el pago es un ingreso (inquilino) o un egreso (propietario)."""
+
+    INQUILINO = "inquilino", "Inquilino"
+    PROPIETARIO = "propietario", "Propietario"
+
+
 class EstadoIncidencia(models.TextChoices):
     ACTIVA = "activa", "Activa"
     ANULADA = "anulada", "Anulada"
@@ -131,7 +138,7 @@ class Incidencia(models.Model):
     version_contrato = models.ForeignKey(
         VersionContrato, on_delete=models.PROTECT, null=True, blank=True, editable=False, related_name="incidencias"
     )
-    responsable = models.CharField(max_length=150, blank=True, default="")
+    responsable = models.CharField(max_length=11, choices=Responsable.choices, blank=True, default="")
     monto_danio = models.DecimalField("monto del daño (USD)", max_digits=14, decimal_places=2, null=True, blank=True)
     factura = models.FileField(upload_to="facturas/%Y/%m/", blank=True)
     estado = models.CharField(max_length=7, choices=EstadoIncidencia.choices, default=EstadoIncidencia.ACTIVA)
@@ -170,6 +177,11 @@ class Incidencia(models.Model):
                 ),
                 name="incidencia_datos_de_anulacion",
             ),
+            models.CheckConstraint(
+                condition=Q(responsable__in=["", *Responsable.values]), name="incidencia_responsable_valido"
+            ),
+            # Destino de la referencia compuesta (incidencia_id, propiedad_id) desde movimiento.
+            models.UniqueConstraint(fields=["id", "propiedad"], name="incidencia_id_propiedad_unico"),
         ]
 
     def __str__(self):
