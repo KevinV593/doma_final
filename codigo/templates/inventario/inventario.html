@@ -1,0 +1,160 @@
+{% extends "comun/app_base.html" %}
+{% block titulo %}Inventario · {{ propiedad.codigo }}{% endblock %}
+{% block pagina %}
+<a href="{% url 'propiedades:ficha' propiedad.codigo %}" class="enlace-volver">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+  Volver a la ficha
+</a>
+
+<div class="ficha-cabecera">
+  <div>
+    <div class="ficha-cabecera__titulo">
+      <h1 class="pagina__titulo mb-0">Inventario</h1>
+      <span class="chip-borde chip-borde--suave">{{ propiedad.codigo }}{% if propiedad.identificador_unidad %} · {{ propiedad.identificador_unidad }}{% endif %}</span>
+      <span class="estado-inventario estado-inventario--{{ inventario.estado }}">{{ inventario.get_estado_display }}</span>
+    </div>
+    <p class="pagina__subtitulo mb-0 mt-1">{{ propiedad.direccion }}</p>
+  </div>
+  {% if gestionable %}
+  <div class="d-flex flex-wrap gap-2">
+    <button type="button" class="btn btn-doma-secundario" data-bs-toggle="modal" data-bs-target="#ventana-zona">
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="btn-doma__icono"><path d="M12 5v14M5 12h14"/></svg>
+      Nueva zona
+    </button>
+    <button type="button" class="btn btn-primary btn-doma" data-bs-toggle="modal" data-bs-target="#ventana-bien">
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="btn-doma__icono"><path d="M12 5v14M5 12h14"/></svg>
+      Agregar bien
+    </button>
+  </div>
+  {% endif %}
+</div>
+
+<div class="resumen-inventario">
+  <div><span>Bienes registrados</span><strong>{{ cantidad_bienes }}</strong></div>
+  <div><span>Zonas</span><strong>{{ zonas|length }}</strong></div>
+  <div class="resumen-inventario__total"><span>Total del inventario</span><strong>USD {{ total|floatformat:"2g" }}</strong></div>
+</div>
+
+{% if not cantidad_bienes and not zonas %}
+  <div class="vacio text-center mb-4">
+    {% if inventario.estado == "sin_bienes" %}
+      <p class="fw-semibold mb-1">Confirmado: la propiedad está sin bienes.</p>
+      <p class="text-secondary small mb-0">Si agregas un bien, el inventario pasará a «Con bienes».</p>
+    {% else %}
+      <p class="fw-semibold mb-1">Todavía no hay bienes registrados.</p>
+      <p class="text-secondary small mb-3">Agrega zonas y bienes, o confirma que la propiedad está sin bienes.</p>
+      {% if gestionable %}
+      <form method="post" action="{% url 'inventario:sin_bienes' propiedad.codigo %}" class="d-inline">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-doma-secundario">Confirmar que está sin bienes</button>
+      </form>
+      {% endif %}
+    {% endif %}
+  </div>
+{% else %}
+  <div class="chips-estado mb-3" role="group" aria-label="Zona">
+    <a href="?" class="chip{% if not filtro %} activo{% endif %}">Todas las zonas</a>
+    {% for z in zonas %}<a href="?zona={{ z.pk }}" class="chip{% if filtro == z.pk|stringformat:'d' %} activo{% endif %}">{{ z.nombre }}</a>{% endfor %}
+    {% if sin_zona %}<a href="?zona=sin" class="chip{% if filtro == 'sin' %} activo{% endif %}">Sin zona</a>{% endif %}
+  </div>
+
+  {% for z in zonas %}
+  {% if not filtro or filtro == z.pk|stringformat:"d" %}
+  <section class="panel p-0 mb-3">
+    <div class="panel__cabecera d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div>
+        <h2 class="panel__titulo">{{ z.nombre }}</h2>
+        <p class="panel__subtitulo">{{ z.actuales|length }} bien{{ z.actuales|length|pluralize:"es" }}</p>
+      </div>
+      {% if gestionable %}
+      <div class="d-flex gap-1">
+        <a href="?renombrar={{ z.pk }}" class="boton-icono" title="Renombrar zona" aria-label="Renombrar {{ z.nombre }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>
+        </a>
+        <button type="button" class="boton-icono boton-icono--peligro" title="Eliminar zona" aria-label="Eliminar {{ z.nombre }}"
+                data-bs-toggle="modal" data-bs-target="#ventana-confirmar-accion"
+                data-accion="{% url 'inventario:eliminar_zona' propiedad.codigo z.pk %}"
+                data-titulo="Eliminar zona"
+                data-texto="Se eliminará la zona «{{ z.nombre }}». Sus {{ z.actuales|length }} bien{{ z.actuales|length|pluralize:'es' }} quedarán en el inventario sin zona y conservarán su valor."
+                data-boton="Eliminar zona">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
+        </button>
+      </div>
+      {% endif %}
+    </div>
+    {% include "inventario/_tabla_bienes.html" with bienes=z.actuales %}
+  </section>
+  {% endif %}
+  {% endfor %}
+
+  {% if sin_zona and not filtro or sin_zona and filtro == "sin" %}
+  <section class="panel p-0 mb-3">
+    <div class="panel__cabecera">
+      <h2 class="panel__titulo">Sin zona</h2>
+      <p class="panel__subtitulo">Bienes que no están asignados a ninguna zona.</p>
+    </div>
+    {% include "inventario/_tabla_bienes.html" with bienes=sin_zona %}
+  </section>
+  {% endif %}
+{% endif %}
+
+{% if gestionable and inventario.estado != "pendiente_revision" or gestionable and zonas %}
+<div class="zona-peligro">
+  <div>
+    <strong>Eliminar el registro actual de bienes</strong>
+    <p class="mb-0 small text-secondary">Retira todas las zonas y bienes actuales. El inventario vuelve a «Pendiente de revisión».</p>
+  </div>
+  <button type="button" class="btn btn-doma-peligro" data-bs-toggle="modal" data-bs-target="#ventana-eliminar-registro">Eliminar registro</button>
+</div>
+{% endif %}
+
+{% if gestionable %}
+  {% include "inventario/_ventanas.html" %}
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if gestionable %}
+<script>
+  (function () {
+    // Ventana de confirmación genérica (retirar bien, eliminar zona).
+    const confirmar = document.getElementById("ventana-confirmar-accion");
+    confirmar.addEventListener("show.bs.modal", function (evento) {
+      const origen = evento.relatedTarget;
+      confirmar.querySelector("form").action = origen.dataset.accion;
+      confirmar.querySelector("[data-titulo]").textContent = origen.dataset.titulo;
+      confirmar.querySelector("[data-texto]").textContent = origen.dataset.texto;
+      confirmar.querySelector("[data-boton]").textContent = origen.dataset.boton;
+      confirmar.querySelector("[data-ultimo]").hidden = !origen.dataset.ultimo;
+    });
+    // Atributos opcionales del bien: agregar y quitar filas.
+    const lista = document.querySelector("[data-atributos]");
+    const plantilla = document.getElementById("plantilla-atributo");
+    document.querySelector("[data-agregar-atributo]").addEventListener("click", function () {
+      lista.appendChild(plantilla.content.cloneNode(true));
+      lista.lastElementChild.querySelector("input").focus();
+    });
+    lista.addEventListener("click", function (evento) {
+      const boton = evento.target.closest("[data-quitar-atributo]");
+      if (boton) { boton.closest(".atributo-fila").remove(); }
+    });
+    // Sugerencias de zona (RF-22): un clic completa el nombre.
+    document.querySelectorAll("[data-sugerencia]").forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        const campo = document.getElementById("id_nombre_zona");
+        campo.value = chip.dataset.sugerencia;
+        campo.focus();
+      });
+    });
+    {% if ventana == "bien" %}bootstrap.Modal.getOrCreateInstance(document.getElementById("ventana-bien")).show();{% endif %}
+    {% if ventana == "zona" %}bootstrap.Modal.getOrCreateInstance(document.getElementById("ventana-zona")).show();{% endif %}
+    // Al cerrar una ventana abierta por enlace (editar o renombrar), limpiar la dirección.
+    ["ventana-bien", "ventana-zona"].forEach(function (id) {
+      document.getElementById(id).addEventListener("hidden.bs.modal", function () {
+        const base = "{% url 'inventario:ver' propiedad.codigo %}";
+        if (location.pathname !== base || location.search.match(/editar_bien|renombrar|nuevo/)) { location.href = base; }
+      });
+    });
+  })();
+</script>
+{% endif %}
+{% endblock %}

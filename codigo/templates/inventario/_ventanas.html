@@ -1,0 +1,173 @@
+{# Ventana de zona: crear con sugerencias por tipo (RF-22) o renombrar (RF-26) #}
+<div class="modal fade ventana" id="ventana-zona" tabindex="-1" aria-labelledby="ventana-zona-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered ventana__dialogo--media">
+    <form method="post" action="{% if zona_editada %}{% url 'inventario:renombrar_zona' propiedad.codigo zona_editada.pk %}{% else %}{% url 'inventario:nueva_zona' propiedad.codigo %}{% endif %}" class="modal-content ventana__contenido" novalidate>
+      {% csrf_token %}
+      <div class="ventana__cabecera">
+        <div class="d-flex align-items-center gap-3">
+          <span class="ventana__icono" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM16.5 13v7M13 16.5h7"/></svg></span>
+          <div>
+            <h2 class="ventana__titulo" id="ventana-zona-titulo">{% if zona_editada %}Renombrar zona{% else %}Nueva zona{% endif %}</h2>
+            <p class="ventana__subtitulo">{% if zona_editada %}Los bienes de la zona se mantienen en ella.{% else %}Elige una sugerencia o escribe un nombre propio.{% endif %}</p>
+          </div>
+        </div>
+        <button type="button" class="ventana__cerrar" data-bs-dismiss="modal" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="modal-body ventana__cuerpo">
+        {% if not zona_editada %}
+        <div>
+          <span class="campo__etiqueta d-block mb-2">Sugerencias para {{ propiedad.get_tipo_display|lower }}</span>
+          <div class="sugerencias">
+            {% for s in sugerencias %}<button type="button" class="chip chip--pequeno" data-sugerencia="{{ s }}">{{ s }}</button>{% endfor %}
+          </div>
+        </div>
+        {% endif %}
+        <div class="campo">
+          <label for="id_nombre_zona" class="campo__etiqueta">{{ form_zona.nombre.label }} <span class="campo__obligatorio">*</span></label>
+          <input type="text" name="nombre" id="id_nombre_zona" maxlength="80" value="{{ form_zona.nombre.value|default_if_none:'' }}"
+                 class="form-control campo__control{% if form_zona.nombre.errors %} is-invalid{% endif %}" placeholder="Ej. Dormitorio principal">
+          {% for error in form_zona.nombre.errors %}<div class="campo-error">{{ error }}</div>{% endfor %}
+        </div>
+      </div>
+      <div class="ventana__pie">
+        <button type="button" class="btn btn-doma-secundario" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-primary btn-doma">{% if zona_editada %}Guardar nombre{% else %}Crear zona{% endif %}</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{# Ventana de bien: agregar (RF-23) o editar (RF-25) con atributos opcionales #}
+<div class="modal fade ventana" id="ventana-bien" tabindex="-1" aria-labelledby="ventana-bien-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable ventana__dialogo--ancha">
+    <form method="post" action="{% if bien_editado %}{% url 'inventario:editar_bien' propiedad.codigo bien_editado.pk %}{% else %}{% url 'inventario:nuevo_bien' propiedad.codigo %}{% endif %}" class="modal-content ventana__contenido" novalidate>
+      {% csrf_token %}
+      <div class="ventana__cabecera">
+        <div class="d-flex align-items-center gap-3">
+          <span class="ventana__icono" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9M10 13h4"/></svg></span>
+          <div>
+            <h2 class="ventana__titulo" id="ventana-bien-titulo">{% if bien_editado %}Editar bien{% else %}Agregar bien{% endif %}</h2>
+            <p class="ventana__subtitulo">{{ propiedad.codigo }} · el valor total se calcula como cantidad × valor unitario.</p>
+          </div>
+        </div>
+        <button type="button" class="ventana__cerrar" data-bs-dismiss="modal" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="modal-body ventana__cuerpo">
+        {% if form_bien.non_field_errors %}{% include "usuarios/_alerta_error.html" with texto=form_bien.non_field_errors.0 %}{% endif %}
+        <div class="row g-3">
+          <div class="col-md-7">{% include "propiedades/_campo.html" with campo=form_bien.nombre obligatorio=True marcador="Ej. Sofá de tres puestos" %}</div>
+          <div class="col-md-5">
+            <div class="campo">
+              <label for="{{ form_bien.zona.id_for_label }}" class="campo__etiqueta">{{ form_bien.zona.label }}</label>
+              <select name="zona" id="{{ form_bien.zona.id_for_label }}" class="form-select campo__control{% if form_bien.zona.errors %} is-invalid{% endif %}">
+                {% for valor, texto in form_bien.zona.field.choices %}
+                  <option value="{{ valor }}"{% if form_bien.zona.value|stringformat:"s" == valor|stringformat:"s" %} selected{% endif %}>{{ texto }}</option>
+                {% endfor %}
+              </select>
+              {% for error in form_bien.zona.errors %}<div class="campo-error">{{ error }}</div>{% endfor %}
+            </div>
+          </div>
+          <div class="col-md-4">{% include "propiedades/_campo.html" with campo=form_bien.cantidad obligatorio=True tipo="number" marcador="1" %}</div>
+          <div class="col-md-4">
+            <div class="campo">
+              <label for="{{ form_bien.estado_conservacion.id_for_label }}" class="campo__etiqueta">{{ form_bien.estado_conservacion.label }} <span class="campo__obligatorio">*</span></label>
+              <select name="estado_conservacion" id="{{ form_bien.estado_conservacion.id_for_label }}" class="form-select campo__control{% if form_bien.estado_conservacion.errors %} is-invalid{% endif %}">
+                {% for valor, texto in form_bien.estado_conservacion.field.choices %}
+                  <option value="{{ valor }}"{% if form_bien.estado_conservacion.value == valor %} selected{% endif %}>{{ texto }}</option>
+                {% endfor %}
+              </select>
+              {% for error in form_bien.estado_conservacion.errors %}<div class="campo-error">{{ error }}</div>{% endfor %}
+            </div>
+          </div>
+          <div class="col-md-4">{% include "propiedades/_campo.html" with campo=form_bien.valor_unitario obligatorio=True tipo="number" decimal=True prefijo="USD" marcador="0.00" %}</div>
+        </div>
+        <section class="ventana__seccion border-top pt-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h3 class="ventana__seccion-titulo m-0">Atributos opcionales</h3>
+            <button type="button" class="enlace-boton" data-agregar-atributo>+ Añadir atributo</button>
+          </div>
+          <p class="campo__ayuda mb-2">Por ejemplo, «Material» con el valor «madera».</p>
+          <div class="atributos-lista" data-atributos>
+            {% for nombre, valor in form_bien.atributos %}
+            <div class="atributo-fila">
+              <input type="text" name="atributo_nombre" value="{{ nombre }}" class="form-control campo__control" placeholder="Nombre" aria-label="Nombre del atributo" maxlength="60">
+              <input type="text" name="atributo_valor" value="{{ valor }}" class="form-control campo__control" placeholder="Valor" aria-label="Valor del atributo" maxlength="120">
+              <button type="button" class="boton-icono boton-icono--peligro" data-quitar-atributo aria-label="Quitar atributo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            </div>
+            {% endfor %}
+          </div>
+        </section>
+      </div>
+      <div class="ventana__pie">
+        <button type="button" class="btn btn-doma-secundario" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-primary btn-doma">{% if bien_editado %}Guardar cambios{% else %}Agregar bien{% endif %}</button>
+      </div>
+    </form>
+  </div>
+</div>
+<template id="plantilla-atributo">
+  <div class="atributo-fila">
+    <input type="text" name="atributo_nombre" class="form-control campo__control" placeholder="Nombre" aria-label="Nombre del atributo" maxlength="60">
+    <input type="text" name="atributo_valor" class="form-control campo__control" placeholder="Valor" aria-label="Valor del atributo" maxlength="120">
+    <button type="button" class="boton-icono boton-icono--peligro" data-quitar-atributo aria-label="Quitar atributo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+</template>
+
+{# Confirmación genérica: retirar bien (RF-28) o eliminar zona (RF-27) #}
+<div class="modal fade ventana" id="ventana-confirmar-accion" tabindex="-1" aria-labelledby="ventana-confirmar-accion-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered ventana__dialogo--media">
+    <form method="post" class="modal-content ventana__contenido">
+      {% csrf_token %}
+      <div class="ventana__cabecera">
+        <div class="d-flex align-items-center gap-3">
+          <span class="ventana__icono ventana__icono--peligro" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span>
+          <h2 class="ventana__titulo" id="ventana-confirmar-accion-titulo" data-titulo>Confirmar</h2>
+        </div>
+        <button type="button" class="ventana__cerrar" data-bs-dismiss="modal" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="modal-body ventana__cuerpo">
+        <p class="mb-0" data-texto></p>
+        <div data-ultimo hidden>
+          <p class="small text-secondary mb-2">Es el último bien: el inventario quedará «Pendiente de revisión».</p>
+          <label class="casilla"><input type="checkbox" name="sin_bienes"><span>Confirmar que la propiedad queda sin bienes</span></label>
+        </div>
+      </div>
+      <div class="ventana__pie">
+        <button type="button" class="btn btn-doma-secundario" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-doma btn-doma-peligro-lleno" data-boton>Confirmar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{# Eliminar registro actual (RF-29) #}
+<div class="modal fade ventana" id="ventana-eliminar-registro" tabindex="-1" aria-labelledby="ventana-eliminar-registro-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered ventana__dialogo--media">
+    <form method="post" action="{% url 'inventario:eliminar_registro' propiedad.codigo %}" class="modal-content ventana__contenido">
+      {% csrf_token %}
+      <div class="ventana__cabecera">
+        <div class="d-flex align-items-center gap-3">
+          <span class="ventana__icono ventana__icono--peligro" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span>
+          <div>
+            <h2 class="ventana__titulo" id="ventana-eliminar-registro-titulo">Eliminar registro actual de bienes</h2>
+            <p class="ventana__subtitulo">El inventario volverá a «Pendiente de revisión».</p>
+          </div>
+        </div>
+        <button type="button" class="ventana__cerrar" data-bs-dismiss="modal" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="modal-body ventana__cuerpo">
+        <div class="cuadro-datos">
+          <dl class="cuadro-datos__fila border-0 m-0 p-0">
+            <div><dt>Código</dt><dd>{{ propiedad.codigo }}</dd></div>
+            <div><dt>Dirección</dt><dd>{{ propiedad.direccion }}{% if propiedad.identificador_unidad %} · {{ propiedad.identificador_unidad }}{% endif %}</dd></div>
+          </dl>
+        </div>
+        <p class="mb-0 small">Se retirarán sus {{ zonas|length }} zona{{ zonas|length|pluralize }} y {{ cantidad_bienes }} bien{{ cantidad_bienes|pluralize:"es" }} actuales. Los contratos y las incidencias anteriores conservan sus datos.</p>
+      </div>
+      <div class="ventana__pie">
+        <button type="button" class="btn btn-doma-secundario" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-doma btn-doma-peligro-lleno">Eliminar registro</button>
+      </div>
+    </form>
+  </div>
+</div>

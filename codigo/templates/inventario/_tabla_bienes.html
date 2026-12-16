@@ -1,0 +1,46 @@
+<div class="table-responsive">
+  <table class="table tabla-doma align-middle mb-0">
+    <thead>
+      <tr>
+        <th scope="col">Bien</th>
+        <th scope="col" class="text-end">Cantidad</th>
+        <th scope="col">Estado</th>
+        <th scope="col" class="text-end">Valor unitario</th>
+        <th scope="col" class="text-end">Valor total</th>
+        {% if gestionable %}<th scope="col" class="text-end"><span class="visually-hidden">Acciones</span></th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in bienes %}
+      <tr>
+        <td>
+          <span class="fw-semibold">{{ b.nombre }}</span>
+          {% if b.atributos %}<div class="atributos">{% for clave, valor in b.atributos.items %}<span class="atributo">{{ clave }}: {{ valor }}</span>{% endfor %}</div>{% endif %}
+        </td>
+        <td class="text-end">{{ b.cantidad }}</td>
+        <td><span class="conservacion conservacion--{{ b.estado_conservacion }}">{{ b.get_estado_conservacion_display }}</span></td>
+        <td class="text-end text-nowrap">USD {{ b.valor_unitario|floatformat:"2g" }}</td>
+        <td class="text-end text-nowrap fw-semibold">USD {{ b.valor_total|floatformat:"2g" }}</td>
+        {% if gestionable %}
+        <td class="text-end text-nowrap">
+          <a href="?editar_bien={{ b.pk }}" class="boton-icono" title="Editar bien" aria-label="Editar {{ b.nombre }}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>
+          </a>
+          <button type="button" class="boton-icono boton-icono--peligro" title="Retirar bien" aria-label="Retirar {{ b.nombre }}"
+                  data-bs-toggle="modal" data-bs-target="#ventana-confirmar-accion"
+                  data-accion="{% url 'inventario:retirar_bien' propiedad.codigo b.pk %}"
+                  data-titulo="Retirar bien"
+                  data-texto="Se retirará «{{ b.nombre }}» ({{ b.cantidad }} × USD {{ b.valor_unitario|floatformat:'2g' }}) del inventario actual y se actualizará el total."
+                  data-boton="Retirar bien"
+                  {% if cantidad_bienes == 1 %}data-ultimo="1"{% endif %}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
+          </button>
+        </td>
+        {% endif %}
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="text-secondary small">Sin bienes en esta zona.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
