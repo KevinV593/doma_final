@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load static %}
+{% block contenido %}
+<main class="container-fluid">
+  <div class="row acceso">
+    <div class="col-lg-6 d-none d-lg-flex acceso__lateral align-items-center justify-content-center p-5">
+      <img src="{% static 'img/ilustracion_login.jpg' %}" alt="" class="acceso__ilustracion">
+    </div>
+    <div class="col-12 col-lg-6 d-flex align-items-center justify-content-center p-4 p-md-5">
+      <div class="acceso__formulario">
+        <div class="text-center mb-4">
+          <img src="{% static 'img/logo_doma.png' %}" alt="Doma" class="acceso__logo">
+        </div>
+        {% block formulario %}{% endblock %}
+      </div>
+    </div>
+  </div>
+</main>
+{% endblock %}

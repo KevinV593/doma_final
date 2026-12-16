@@ -1,0 +1,12 @@
+<div class="mb-3">
+  <label for="{{ campo.id_for_label }}" class="form-label">{{ campo.label }}</label>
+  <div class="input-group{% if invalido %} was-invalid{% endif %}">
+    <input type="password" name="{{ campo.html_name }}" id="{{ campo.id_for_label }}"
+           class="form-control{% if invalido %} is-invalid{% endif %}" placeholder="••••••••"
+           autocomplete="{{ autocompletar }}" required>
+    <button type="button" class="btn acceso__ver-clave" data-ver-clave="{{ campo.id_for_label }}" aria-label="Mostrar contraseña">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+  </div>
+  {% for error in campo.errors %}<div class="small mt-1" style="color: var(--doma-error)">{{ error }}</div>{% endfor %}
+</div>

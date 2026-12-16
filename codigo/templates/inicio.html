@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titulo %}Inicio{% endblock %}
+{% block contenido %}
+<main class="container py-5">
+  <h1 class="h3">Hola, {{ user.first_name }}</h1>
+  <p class="text-secondary">Rol: {{ user.get_rol_display }}. Las pantallas del sistema se agregarán en los siguientes pasos.</p>
+  <form method="post" action="{% url 'usuarios:cerrar_sesion' %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-outline-primary">Cerrar sesión</button>
+  </form>
+</main>
+{% endblock %}
