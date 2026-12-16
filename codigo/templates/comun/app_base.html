@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load static %}
+{% block contenido %}
+<div class="app">
+  <header class="app__cabecera d-flex align-items-center justify-content-between px-3 px-lg-5">
+    <div class="d-flex align-items-center gap-2">
+      <button class="btn btn-link d-lg-none p-1 text-body" type="button" data-bs-toggle="offcanvas" data-bs-target="#menu-lateral" aria-controls="menu-lateral" aria-label="Abrir menú">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <a href="{% url 'inicio' %}"><img src="{% static 'img/logo_doma.png' %}" alt="Doma" class="app__logo"></a>
+    </div>
+    <div class="dropdown">
+      <button class="btn d-flex align-items-center gap-3 border-0 p-0" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <span class="app__avatar">{{ user.first_name|slice:":1"|upper }}{{ user.last_name|slice:":1"|upper }}</span>
+        <span class="text-start d-none d-sm-block">
+          <span class="d-block app__usuario">{{ user.get_full_name }}</span>
+          <span class="d-block app__rol">{{ user.get_rol_display }}</span>
+        </span>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li>
+          <form method="post" action="{% url 'usuarios:cerrar_sesion' %}">
+            {% csrf_token %}
+            <button type="submit" class="dropdown-item">Cerrar sesión</button>
+          </form>
+        </li>
+      </ul>
+    </div>
+  </header>
+  <div class="app__cuerpo">
+    <nav id="menu-lateral" class="app__lateral offcanvas-lg offcanvas-start" tabindex="-1" aria-label="Menú principal">
+      <div class="offcanvas-header d-lg-none">
+        <img src="{% static 'img/logo_doma.png' %}" alt="Doma" class="app__logo">
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#menu-lateral" aria-label="Cerrar"></button>
+      </div>
+      <ul class="app__menu list-unstyled mb-0">
+        {% include "comun/_menu.html" %}
+      </ul>
+    </nav>
+    <main class="app__contenido">
+      {% block pagina %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}

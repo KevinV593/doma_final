@@ -92,6 +92,17 @@ Abre PowerShell en esta carpeta (`codigo`).
 - La ilustración y el logo de `static/img/` se recortaron de tu diseño de referencia; puedes reemplazarlos
   por los archivos originales con el mismo nombre.
 
+## Listado de propiedades (`/propiedades/`)
+
+- Al iniciar sesión, el Administrador y el Propietario entran directo al listado. El Contador no tiene acceso todavía.
+- **Administrador** («Propiedades»): todas las propiedades activas. Filtra por estado, tipo y propietario.
+- **Propietario** («Mis propiedades»): solo las activas de las que es titular vigente (RF-09). No ve la columna
+  ni el filtro de propietario.
+- **Estado** = modalidad del contrato vigente hoy (Renta fija, Renta temporal, Anticresis) o «Libre» si no hay contrato vigente.
+- La búsqueda no distingue mayúsculas ni tildes: código, dirección, identificador de unidad y nombre del titular.
+- Vista de tabla o de tarjetas con `?vista=tabla` / `?vista=tarjetas`. «Ver detalle» abre la ficha de solo lectura (RF-10).
+- «Nueva propiedad» y los módulos del menú (Contratos, Inventario…) se ven deshabilitados hasta construirlos.
+
 ## Revisar la base directamente
 
 ```powershell
