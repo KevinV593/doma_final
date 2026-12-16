@@ -1,17 +1,23 @@
 {% comment %}Menú lateral. Los módulos que aún no existen se muestran deshabilitados.{% endcomment %}
 {% with seccion=request.resolver_match.app_name %}
+{% if user.rol != "contador" %}
 <li>
   <a class="app__enlace{% if seccion == 'propiedades' %} activo{% endif %}" href="{% url 'propiedades:listado' %}"{% if seccion == 'propiedades' %} aria-current="page"{% endif %}>
     <svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20h-5v-6H9v6H4z"/></svg>
     {% if user.rol == "propietario" %}Mis propiedades{% else %}Propiedades{% endif %}
   </a>
 </li>
+{% endif %}
 <li><span class="app__enlace deshabilitado" title="Disponible en un siguiente paso">
   <svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg>Contratos</span></li>
 <li><span class="app__enlace deshabilitado" title="Disponible en un siguiente paso">
   <svg viewBox="0 0 24 24"><path d="M4 4h16v5H4zM5 9v11h14V9M10 13h4"/></svg>Inventario</span></li>
-<li><span class="app__enlace deshabilitado" title="Disponible en un siguiente paso">
-  <svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/></svg>Movimientos</span></li>
+<li>
+  <a class="app__enlace{% if seccion == 'finanzas' %} activo{% endif %}" href="{% url 'finanzas:movimientos' %}"{% if seccion == 'finanzas' %} aria-current="page"{% endif %}>
+    <svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/></svg>
+    Movimientos
+  </a>
+</li>
 <li><span class="app__enlace deshabilitado" title="Disponible en un siguiente paso">
   <svg viewBox="0 0 24 24"><path d="M19 5 5 19M7.5 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM16.5 18a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg>Comisiones</span></li>
 <li><span class="app__enlace deshabilitado" title="Disponible en un siguiente paso">

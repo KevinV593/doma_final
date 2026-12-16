@@ -1,0 +1,121 @@
+{% extends "comun/app_base.html" %}
+{% block titulo %}Movimientos{% if propiedad %} · {{ propiedad.codigo }}{% endif %}{% endblock %}
+{% block pagina %}
+{% if propiedad and user.rol != "contador" %}
+<a href="{% url 'propiedades:ficha' propiedad.codigo %}" class="enlace-volver">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+  Volver a la ficha
+</a>
+{% endif %}
+
+<div class="ficha-cabecera">
+  <div>
+    <h1 class="pagina__titulo mb-0">Movimientos</h1>
+    <p class="pagina__subtitulo mb-0 mt-1">Ingresos y egresos por propiedad y mes.</p>
+  </div>
+  {% if propiedad %}
+  <form method="get" class="selector-periodo" data-selector-periodo>
+    <label class="visually-hidden" for="selector-propiedad">Propiedad</label>
+    <select name="propiedad" id="selector-propiedad" class="form-select campo__control">
+      {% for p in propiedades %}<option value="{{ p.codigo }}"{% if p == propiedad %} selected{% endif %}>{{ p.codigo }}{% if p.identificador_unidad %} · {{ p.identificador_unidad }}{% endif %} · {{ p.direccion|truncatechars:28 }}{% if p.estado == "baja" %} (baja){% endif %}</option>{% endfor %}
+    </select>
+    <label class="visually-hidden" for="selector-mes">Mes</label>
+    <input type="month" name="mes" id="selector-mes" value="{{ mes|date:'Y-m' }}" class="form-control campo__control">
+    <noscript><button type="submit" class="btn btn-doma-secundario">Ver</button></noscript>
+  </form>
+  {% endif %}
+</div>
+
+{% if not propiedad %}
+<div class="vacio text-center"><p class="fw-semibold mb-0">No tienes propiedades con movimientos para consultar.</p></div>
+{% else %}
+
+<section class="resumen-mes" aria-label="Resumen de {{ mes_texto }}">
+  <article><span>Ingresos brutos</span><strong>USD {{ resumen.ingresos|floatformat:"2g" }}</strong></article>
+  <article><span>Egresos operativos</span><strong>USD {{ resumen.egresos|floatformat:"2g" }}</strong></article>
+  <article><span>Comisión de administración</span><strong>USD {{ resumen.comision|floatformat:"2g" }}</strong></article>
+  <article class="resumen-mes__utilidad">
+    <span>Utilidad neta{% if resumen.provisional %} <em class="etiqueta-provisional">Provisional</em>{% endif %}</span>
+    <strong>USD {{ resumen.utilidad|floatformat:"2g" }}</strong>
+  </article>
+</section>
+{% if resumen.provisional %}<div class="aviso aviso--pendiente" role="note">{{ resumen.motivo_provisional }} La utilidad se muestra como provisional.</div>{% endif %}
+
+<article class="panel p-0">
+  <div class="panel__cabecera d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>
+      <h2 class="panel__titulo">{{ mes_texto|capfirst }}</h2>
+      <p class="panel__subtitulo">{{ propiedad.codigo }} · {{ propiedad.direccion }}{% if cerrado %} · <strong>Período cerrado</strong>, solo consulta{% endif %}</p>
+    </div>
+    {% if puede_registrar %}
+    <button type="button" class="btn btn-primary btn-doma" data-bs-toggle="modal" data-bs-target="#ventana-movimiento">
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="btn-doma__icono"><path d="M12 5v14M5 12h14"/></svg>
+      Registrar movimiento
+    </button>
+    {% endif %}
+  </div>
+  {% if movimientos %}
+  <div class="table-responsive">
+    <table class="table tabla-doma tabla-doma--compacta tabla-incidencias align-middle mb-0">
+      <thead><tr><th scope="col">Fecha</th><th scope="col">Tipo</th><th scope="col">Concepto</th><th scope="col" class="text-end">Monto</th><th scope="col">Comprobante</th><th scope="col"><span class="visually-hidden">Acciones</span></th></tr></thead>
+      <tbody>
+        {% for m in movimientos %}
+        <tr>
+          <td class="text-nowrap">{{ m.fecha|date:"d/m/Y" }}</td>
+          <td><span class="tipo-movimiento tipo-movimiento--{{ m.tipo }}">{{ m.get_tipo_display }}</span></td>
+          <td>{{ m.concepto }}{% if m.es_cobro_alquiler %}<div class="small text-secondary">Cobro de alquiler · {{ m.contrato.contraparte }}</div>{% endif %}</td>
+          <td class="text-end text-nowrap fw-semibold monto-{{ m.tipo }}">{% if m.tipo == "egreso" %}− {% endif %}USD {{ m.monto|floatformat:"2g" }}</td>
+          <td>{% if m.comprobante %}<a href="{% url 'finanzas:comprobante' propiedad.codigo m.pk %}" class="enlace-suave text-nowrap"><span class="archivo-pdf" aria-hidden="true">PDF</span> Descargar</a>{% else %}<span class="text-secondary small">Sin comprobante</span>{% endif %}</td>
+          <td class="text-end text-nowrap">
+            {% if m.modificable %}
+            <a href="?propiedad={{ propiedad.codigo }}&mes={{ mes|date:'Y-m' }}&editar={{ m.pk }}" class="boton-icono" title="Corregir" aria-label="Corregir {{ m.concepto }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg></a>
+            <a href="?propiedad={{ propiedad.codigo }}&mes={{ mes|date:'Y-m' }}&eliminar={{ m.pk }}" class="boton-icono boton-icono--peligro" title="Eliminar" aria-label="Eliminar {{ m.concepto }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="vacio-corto mx-4 mb-4">Sin movimientos en {{ mes_texto }}.</p>
+  {% endif %}
+</article>
+
+{% if puede_registrar or movimiento_editado %}{% include "finanzas/_ventana_movimiento.html" %}{% endif %}
+{% if eliminado %}{% include "finanzas/_ventana_eliminar.html" with m=eliminado %}{% endif %}
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+  (function () {
+    const selector = document.querySelector("[data-selector-periodo]");
+    if (selector) { selector.querySelectorAll("select, input").forEach(function (c) { c.addEventListener("change", function () { selector.submit(); }); }); }
+    const cobro = document.querySelector("[data-cobro]");
+    if (cobro) {
+      const bloque = document.querySelector("[data-bloque-contrato]");
+      cobro.addEventListener("change", function () {
+        bloque.hidden = !cobro.checked;
+        if (cobro.checked) { document.querySelector("label.opcion input[value=ingreso]").checked = true; }
+      });
+    }
+    document.querySelectorAll("[data-archivo-pdf]").forEach(function (entrada) {
+      entrada.addEventListener("change", function () {
+        if (entrada.files.length) { entrada.closest(".adjunto-pdf").querySelector("[data-nombre-pdf]").textContent = entrada.files[0].name; }
+      });
+    });
+    const mostrar = function (id) { const v = document.getElementById(id); if (v) { bootstrap.Modal.getOrCreateInstance(v).show(); } };
+    {% if ventana == "movimiento" %}mostrar("ventana-movimiento");{% endif %}
+    {% if ventana == "eliminar" %}mostrar("ventana-eliminar");{% endif %}
+    ["ventana-movimiento", "ventana-eliminar"].forEach(function (id) {
+      const ventana = document.getElementById(id);
+      if (!ventana) { return; }
+      ventana.addEventListener("hidden.bs.modal", function () {
+        if (location.search.match(/nuevo=|editar=|eliminar=/)) {
+          location.href = "?propiedad={{ propiedad.codigo }}&mes={{ mes|date:'Y-m' }}";
+        }
+      });
+    });
+  })();
+</script>
+{% endblock %}

@@ -19,9 +19,11 @@ class CerrarSesionView(LogoutView):
 
 @login_required
 def inicio(request):
-    """Administrador y Propietario entran directo a su listado de propiedades."""
+    """Administrador y Propietario entran a su listado de propiedades; el Contador, a los movimientos."""
     if request.user.rol in (Rol.ADMINISTRADOR, Rol.PROPIETARIO):
         return redirect("propiedades:listado")
+    if request.user.rol == Rol.CONTADOR:
+        return redirect("finanzas:movimientos")
     return render(request, "inicio.html")
 
 

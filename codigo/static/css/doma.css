@@ -377,3 +377,20 @@ fieldset.campo legend { float: none; width: auto; margin-bottom: .375rem; }
 .tabla-incidencias thead th:first-child, .tabla-incidencias tbody td:first-child { padding-left: 1.75rem; }
 .tabla-incidencias thead th:last-child, .tabla-incidencias tbody td:last-child { padding-right: 1.75rem; }
 .tabla-incidencias .celda-descripcion { min-width: 16rem; }
+
+/* Movimientos (RF-48 a RF-52) */
+.selector-periodo { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: flex-end; max-width: 34rem; }
+.selector-periodo select { flex: 1 1 15rem; }
+
+.selector-periodo input { width: 11rem; }
+.resumen-mes { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+.resumen-mes article { background: #fff; border: 1px solid var(--doma-borde); border-radius: 1rem; padding: 1rem 1.25rem; display: flex; flex-direction: column; gap: .25rem; }
+.resumen-mes span { font-size: .8125rem; color: var(--doma-texto-medio); }
+.resumen-mes strong { font-size: 1.375rem; font-weight: 600; }
+.resumen-mes__utilidad { background: var(--doma-fondo-lateral) !important; border-color: #d6c9ea !important; }
+.resumen-mes__utilidad strong { color: var(--doma-morado); }
+.etiqueta-provisional { font-style: normal; font-size: .6875rem; font-weight: 600; background: #fff4e0; color: #8a5300; border-radius: 999px; padding: .1rem .5rem; margin-left: .25rem; }
+.tipo-movimiento { display: inline-block; padding: .15rem .6rem; border-radius: 999px; font-size: .78rem; font-weight: 500; }
+.tipo-movimiento--ingreso { background: #eef8f0; color: #1e5b2c; }
+.tipo-movimiento--egreso { background: var(--doma-error-fondo); color: var(--doma-error); }
+.monto-egreso { color: var(--doma-error); }

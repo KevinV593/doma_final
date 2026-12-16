@@ -1,0 +1,30 @@
+{# Eliminar movimiento (RF-52): propiedad, fecha, concepto y monto antes de confirmar #}
+<div class="modal fade ventana" id="ventana-eliminar" tabindex="-1" aria-labelledby="ventana-eliminar-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered ventana__dialogo--media">
+    <form method="post" action="{% url 'finanzas:eliminar' propiedad.codigo m.pk %}" class="modal-content ventana__contenido">
+      {% csrf_token %}
+      <div class="ventana__cabecera">
+        <div class="d-flex align-items-center gap-3">
+          <span class="ventana__icono ventana__icono--peligro" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span>
+          <div>
+            <h2 class="ventana__titulo" id="ventana-eliminar-titulo">Eliminar movimiento</h2>
+            <p class="ventana__subtitulo">Se actualizarán los totales del mes.</p>
+          </div>
+        </div>
+        <button type="button" class="ventana__cerrar" data-bs-dismiss="modal" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="modal-body ventana__cuerpo">
+        <dl class="descripciones">
+          <div><dt>Propiedad</dt><dd>{{ propiedad.codigo }}<small>{{ propiedad.direccion }}</small></dd></div>
+          <div><dt>Fecha</dt><dd>{{ m.fecha|date:"d/m/Y" }}</dd></div>
+          <div><dt>Concepto</dt><dd>{{ m.concepto }}<small>{{ m.get_tipo_display }}</small></dd></div>
+          <div><dt>Monto</dt><dd>USD {{ m.monto|floatformat:"2g" }}</dd></div>
+        </dl>
+      </div>
+      <div class="ventana__pie">
+        <button type="button" class="btn btn-doma-secundario" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-doma-peligro-lleno">Eliminar movimiento</button>
+      </div>
+    </form>
+  </div>
+</div>
