@@ -80,7 +80,10 @@ class FotografiaBienTests(PruebaBase):
             self.assertEqual((foto.format, foto.size), ("JPEG", (1600, 800)))
         r = self.client.get(self.u("fotografia_bien", bien.pk))
         self.assertEqual(r["Content-Type"], "image/jpeg")
-        self.assertContains(self.client.get(self.u("ver")), self.u("fotografia_bien", bien.pk))
+        pagina = self.client.get(self.u("ver"))
+        self.assertContains(pagina, f'data-foto-url="{self.u("fotografia_bien", bien.pk)}"')  # icono que abre el visor
+        self.assertNotContains(pagina, f'<img src="{self.u("fotografia_bien", bien.pk)}"')  # la tabla no carga la foto
+        self.assertContains(pagina, 'id="visor-foto-bien"')
 
     def test_validaciones_de_la_foto(self):
         r = self.client.post(self.u("nuevo_bien"), {**BIEN, "fotografia_archivo": SimpleUploadedFile("foto.pdf", b"%PDF-1.4")})

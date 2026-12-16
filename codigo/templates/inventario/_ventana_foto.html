@@ -1,0 +1,55 @@
+{% comment %}Visor de la fotografía de un bien, con el estilo de las ventanas del sistema. Lo abren los botones con data-foto-url. Funciona también dentro de otra ventana (contratos, incidencias).{% endcomment %}
+<div class="visor-foto" id="visor-foto-bien" role="dialog" aria-modal="true" aria-labelledby="visor-foto-titulo" hidden>
+  <div class="visor-foto__fondo" data-cerrar-foto></div>
+  <div class="ventana__contenido visor-foto__ventana">
+    <div class="ventana__cabecera">
+      <div class="d-flex align-items-center gap-3">
+        <span class="ventana__icono" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg></span>
+        <div>
+          <h2 class="ventana__titulo" id="visor-foto-titulo" data-foto-titulo>Fotografía del bien</h2>
+          <p class="ventana__subtitulo" data-foto-detalle></p>
+        </div>
+      </div>
+      <button type="button" class="ventana__cerrar" data-cerrar-foto aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="ventana__cuerpo">
+      <div class="foto-ampliada"><img src="" alt="" data-foto-imagen></div>
+    </div>
+    <div class="ventana__pie">
+      <a href="" target="_blank" rel="noopener" class="btn btn-doma-secundario" data-foto-abrir>Abrir en otra pestaña</a>
+      <button type="button" class="btn btn-primary btn-doma" data-cerrar-foto>Cerrar</button>
+    </div>
+  </div>
+</div>
+<script>
+  (function () {
+    const visor = document.getElementById("visor-foto-bien");
+    let origen = null;
+    function cerrar() {
+      visor.hidden = true;
+      visor.querySelector("[data-foto-imagen]").src = "";
+      if (origen) { origen.focus(); origen = null; }
+    }
+    document.addEventListener("click", function (evento) {
+      const boton = evento.target.closest("[data-foto-url]");
+      if (!boton) { return; }
+      origen = boton;
+      // Dentro de una ventana abierta, el visor se coloca en ella para no perder el foco.
+      (boton.closest(".modal") || document.body).appendChild(visor);
+      const imagen = visor.querySelector("[data-foto-imagen]");
+      imagen.src = boton.dataset.fotoUrl;
+      imagen.alt = "Fotografía de " + boton.dataset.fotoTitulo;
+      visor.querySelector("[data-foto-titulo]").textContent = boton.dataset.fotoTitulo;
+      visor.querySelector("[data-foto-detalle]").textContent = boton.dataset.fotoDetalle || "";
+      visor.querySelector("[data-foto-abrir]").href = boton.dataset.fotoUrl;
+      visor.hidden = false;
+      visor.querySelector(".ventana__cerrar").focus();
+    });
+    visor.addEventListener("click", function (evento) {
+      if (evento.target.closest("[data-cerrar-foto]")) { cerrar(); }
+    });
+    visor.addEventListener("keydown", function (evento) {
+      if (evento.key === "Escape") { evento.stopPropagation(); cerrar(); }
+    });
+  })();
+</script>
