@@ -21,4 +21,32 @@
     <dt class="col-sm-4">Titular vigente</dt><dd class="col-sm-8">{% if titular %}{{ titular.propietario.get_full_name }} <span class="text-secondary">desde {{ titular.fecha_efectiva|date:"j \d\e F \d\e Y" }}</span>{% else %}—{% endif %}</dd>
   </dl>
 </div>
+
+{% if recien_registrada %}
+<div class="modal fade" id="confirmacion-alta" tabindex="-1" aria-labelledby="confirmacion-alta-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content confirmacion">
+      <div class="modal-body p-4 text-center">
+        <img src="{% static 'img/miniatura_propiedad.png' %}" alt="" class="tarjeta-propiedad__imagen mb-3">
+        <h2 class="h4 fw-bold" id="confirmacion-alta-titulo">Propiedad registrada</h2>
+        <p class="confirmacion__codigo">{{ propiedad.codigo }}</p>
+        <dl class="confirmacion__datos text-start">
+          <dt>Tipo</dt><dd>{{ propiedad.get_tipo_display }}</dd>
+          <dt>Ubicación</dt><dd>{{ propiedad.direccion }}{% if propiedad.identificador_unidad %} · {{ propiedad.identificador_unidad }}{% endif %}</dd>
+          <dt>Titular registrado</dt><dd>{{ titular.propietario.get_full_name }}</dd>
+        </dl>
+        <div class="d-grid gap-2 mt-4">
+          <button type="button" class="btn btn-primary" disabled title="El inventario llega en un siguiente paso">Registrar inventario</button>
+          <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Ver ficha de la propiedad</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if recien_registrada %}
+<script>bootstrap.Modal.getOrCreateInstance(document.getElementById("confirmacion-alta")).show();</script>
+{% endif %}
 {% endblock %}

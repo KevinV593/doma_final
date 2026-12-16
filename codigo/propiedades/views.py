@@ -3,12 +3,14 @@ from urllib.parse import urlencode
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 
 from usuarios.models import Rol, Usuario
 
 from .consultas import ESTADOS_OCUPACION, con_datos_de_listado, filtrar, propiedades_visibles
+from .forms import PropiedadForm
 from .models import TipoPropiedad
+from .servicios import registrar_propiedad
 
 VISTAS = ("tabla", "tarjetas")
 POR_PAGINA = 12
@@ -22,8 +24,13 @@ def _exigir_rol_con_propiedades(usuario):
 @login_required
 def listado(request):
     """Propiedades (Administrador) y Mis propiedades (Propietario). RF-09."""
+    _exigir_rol_con_propiedades(request.user)
+    return render(request, "propiedades/listado.html", _contexto_listado(request))
+
+
+def _contexto_listado(request, form=None):
+    """Datos del listado. Incluye el formulario de alta, que se abre en una ventana sobre el listado."""
     usuario = request.user
-    _exigir_rol_con_propiedades(usuario)
     es_admin = usuario.rol == Rol.ADMINISTRADOR
 
     filtros = {
@@ -60,8 +67,31 @@ def listado(request):
         "query_sin_vista": urlencode(parametros),
         "query_con_vista": urlencode({**parametros, "vista": vista}),
         "query_sin_estado": urlencode({**{k: v for k, v in parametros.items() if k != "estado"}, "vista": vista}),
+        "form": form or PropiedadForm(usuario=usuario),
     }
-    return render(request, "propiedades/listado.html", contexto)
+    return contexto
+
+
+@login_required
+def nueva(request):
+    """Alta de propiedad (RF-01 a RF-07). Al guardar se muestra la confirmación en la ficha (RF-08)."""
+    _exigir_rol_con_propiedades(request.user)
+    form = PropiedadForm(request.POST or None, usuario=request.user)
+    contexto = {"ventana": "nueva"}
+    if request.method == "POST" and form.is_valid():
+        if request.POST.get("paso") == "revisar":
+            # Resumen antes de guardar (maqueta «Confirmar nueva propiedad»).
+            contexto = {
+                "ventana": "confirmar",
+                "resumen": form.cleaned_data,
+                "tipo_texto": TipoPropiedad(form.cleaned_data["tipo"]).label,
+                "titular_nuevo": form.titular,
+            }
+        else:
+            propiedad = registrar_propiedad(form.save(commit=False), form.titular, request.user)
+            request.session["propiedad_registrada"] = propiedad.codigo
+            return redirect("propiedades:ficha", codigo=propiedad.codigo)
+    return render(request, "propiedades/listado.html", {**_contexto_listado(request, form), **contexto})
 
 
 @login_required
@@ -69,4 +99,9 @@ def ficha(request, codigo):
     """Ficha de solo lectura de una propiedad visible para el usuario. RF-10."""
     _exigir_rol_con_propiedades(request.user)
     propiedad = get_object_or_404(con_datos_de_listado(propiedades_visibles(request.user)), codigo=codigo)
-    return render(request, "propiedades/ficha.html", {"propiedad": propiedad, "titular": propiedad.titularidad_vigente})
+    recien_registrada = request.session.pop("propiedad_registrada", None) == propiedad.codigo
+    return render(
+        request,
+        "propiedades/ficha.html",
+        {"propiedad": propiedad, "titular": propiedad.titularidad_vigente, "recien_registrada": recien_registrada},
+    )

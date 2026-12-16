@@ -1,0 +1,83 @@
+{% comment %}
+Ventana «Nueva propiedad» (maqueta ADMIN · PANT-02 · 2). Se abre sobre el listado.
+«Continuar» valida en el servidor y muestra el resumen «Confirmar nueva propiedad» antes de guardar.
+{% endcomment %}
+<div class="modal fade ventana" id="ventana-nueva" tabindex="-1" aria-labelledby="ventana-nueva-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable ventana__dialogo--ancha">
+    <form method="post" action="{% url 'propiedades:nueva' %}?{{ query_con_vista }}" id="form-nueva-propiedad" class="modal-content ventana__contenido" novalidate>
+      {% csrf_token %}
+      <div class="ventana__cabecera">
+        <div class="d-flex align-items-center gap-3">
+          <span class="ventana__icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7M6 9.5V20h6"/><circle cx="17" cy="17" r="4"/><path d="M17 15v4M15 17h4"/></svg>
+          </span>
+          <div>
+            <h2 class="ventana__titulo" id="ventana-nueva-titulo">Nueva propiedad</h2>
+            <p class="ventana__subtitulo">{% if es_admin %}Asigna un propietario registrado y registra los datos del inmueble.{% else %}Registra los datos generales del inmueble.{% endif %}</p>
+          </div>
+        </div>
+        <a href="{% url 'propiedades:listado' %}" class="ventana__cerrar" data-bs-dismiss="modal" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </a>
+      </div>
+
+      <div class="modal-body ventana__cuerpo">
+        {% if form.non_field_errors %}{% include "usuarios/_alerta_error.html" with texto=form.non_field_errors.0 %}{% endif %}
+
+        {% if es_admin %}
+        <div class="campo">
+          <label for="{{ form.titular.id_for_label }}" class="campo__etiqueta">{{ form.titular.label }} <span class="campo__obligatorio">*</span></label>
+          <select name="titular" id="{{ form.titular.id_for_label }}" class="form-select campo__control{% if form.titular.errors %} is-invalid{% endif %}">
+            {% for valor, texto in form.titular.field.choices %}
+              <option value="{{ valor }}"{% if form.titular.value|stringformat:"s" == valor|stringformat:"s" %} selected{% endif %}>{{ texto }}</option>
+            {% endfor %}
+          </select>
+          {% for error in form.titular.errors %}<div class="campo-error">{{ error }}</div>{% endfor %}
+        </div>
+        {% else %}
+        <div class="titular-fijo">
+          <span>Titular: {{ user.get_full_name }}</span>
+          <span class="titular-fijo__nota">Sesión activa</span>
+        </div>
+        {% endif %}
+
+        <section class="ventana__seccion">
+          <h3 class="ventana__seccion-titulo">1. Datos de la propiedad</h3>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="campo">
+                <label for="{{ form.tipo.id_for_label }}" class="campo__etiqueta">{{ form.tipo.label }} <span class="campo__obligatorio">*</span></label>
+                <select name="tipo" id="{{ form.tipo.id_for_label }}" class="form-select campo__control{% if form.tipo.errors %} is-invalid{% endif %}" data-tipo>
+                  {% for valor, texto in form.tipo.field.choices %}
+                    <option value="{{ valor }}"{% if form.tipo.value == valor %} selected{% endif %}>{{ texto }}</option>
+                  {% endfor %}
+                </select>
+                {% for error in form.tipo.errors %}<div class="campo-error">{{ error }}</div>{% endfor %}
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="casilla casilla--junto-a-campo">
+                <input type="checkbox" name="es_unidad" id="{{ form.es_unidad.id_for_label }}" {% if form.es_unidad.value %}checked{% endif %} data-es-unidad>
+                <span>Es una unidad dentro de un edificio o conjunto</span>
+              </label>
+            </div>
+            <div class="col-12" data-identificador {% if not form.es_unidad.value %}hidden{% endif %}>
+              {% include "propiedades/_campo.html" with campo=form.identificador_unidad obligatorio=True marcador="Torre B · Depto. 2, 4B o Local 3" %}
+            </div>
+            <div class="col-12">
+              {% include "propiedades/_campo.html" with campo=form.direccion obligatorio=True marcador="Av. Mirador 845" %}
+            </div>
+            <div class="col-md-4">{% include "propiedades/_campo.html" with campo=form.superficie_m2 obligatorio=True tipo="number" decimal=True sufijo="m²" marcador="95" ayuda="Casa con terreno: superficie total del terreno." %}</div>
+            <div class="col-md-4">{% include "propiedades/_campo.html" with campo=form.valor_adquisicion obligatorio=True tipo="number" decimal=True prefijo="USD" marcador="145000" %}</div>
+            <div class="col-md-4">{% include "propiedades/_campo.html" with campo=form.anio_adquisicion obligatorio=True tipo="number" marcador="Ej. 2022" %}</div>
+          </div>
+        </section>
+      </div>
+
+      <div class="ventana__pie">
+        <a href="{% url 'propiedades:listado' %}" class="btn btn-doma-secundario" data-bs-dismiss="modal">Cancelar</a>
+        <button type="submit" name="paso" value="revisar" class="btn btn-primary btn-doma">Continuar</button>
+      </div>
+    </form>
+  </div>
+</div>
