@@ -16,7 +16,7 @@ from usuarios.models import Rol
 
 from .consultas import periodo_cerrado, propiedades_con_movimientos, puede_registrar, resumen_del_mes
 from .forms import MovimientoForm
-from .models import Movimiento, primer_dia_del_mes
+from .models import Movimiento, Periodo, primer_dia_del_mes
 
 MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre",
          "noviembre", "diciembre"]
@@ -72,6 +72,8 @@ def _pagina(request, propiedad, mes, **extra):
         "resumen": resumen_del_mes(propiedad, mes),
         "cerrado": cerrado,
         "puede_registrar": puede_registrar(request.user, propiedad),
+        "puede_cerrar": request.user.rol == Rol.ADMINISTRADOR and not cerrado,
+        "periodo": Periodo.objects.filter(propiedad=propiedad, mes=mes).select_related("cerrado_por").first(),
         "form_movimiento": MovimientoForm(propiedad=propiedad, initial={"fecha": _fecha_sugerida(mes)}),
         "movimiento_editado": None,
         "eliminado": None,

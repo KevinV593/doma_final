@@ -1,0 +1,38 @@
+{# Confirmar cierre del mes (RF-56). Maqueta PANT-08 · 3. #}
+<div class="modal fade ventana" id="ventana-cerrar" tabindex="-1" aria-labelledby="ventana-cerrar-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered ventana__dialogo--media">
+    <form method="post" action="{% url 'finanzas:cerrar' propiedad.codigo %}" class="modal-content ventana__contenido">
+      {% csrf_token %}
+      <input type="hidden" name="mes" value="{{ mes|date:'Y-m' }}">
+      <div class="ventana__cabecera">
+        <div class="d-flex align-items-center gap-3">
+          <span class="ventana__icono" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+          <div>
+            <h2 class="ventana__titulo" id="ventana-cerrar-titulo">Confirmar cierre</h2>
+            <p class="ventana__subtitulo">Un período cerrado no puede reabrirse.</p>
+          </div>
+        </div>
+        <button type="button" class="ventana__cerrar" data-bs-dismiss="modal" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="modal-body ventana__cuerpo">
+        <dl class="descripciones">
+          <div><dt>Propiedad</dt><dd>{{ propiedad.codigo }}<small>{{ propiedad.direccion }}</small></dd></div>
+          <div><dt>Período</dt><dd>{{ mes_texto|capfirst }}</dd></div>
+          <div><dt>Ingresos brutos</dt><dd>USD {{ resumen.ingresos|floatformat:"2g" }}</dd></div>
+          <div><dt>Egresos operativos</dt><dd>USD {{ resumen.egresos|floatformat:"2g" }}</dd></div>
+          <div><dt>Comisiones</dt><dd>USD {{ resumen.comision|floatformat:"2g" }}</dd></div>
+          <div><dt>Utilidad neta</dt><dd class="datos-ficha__acento">USD {{ resumen.utilidad|floatformat:"2g" }}</dd></div>
+        </dl>
+        {% if resumen.provisional %}
+        <div class="aviso aviso--error mb-0" role="alert">No se puede cerrar: {{ resumen.motivo_provisional|lower }} Liquídala en <a href="{% url 'finanzas:comisiones' %}?propiedad={{ propiedad.codigo }}&mes={{ mes|date:'Y-m' }}">Comisiones</a>.</div>
+        {% else %}
+        <div class="aviso aviso--pendiente mb-0" role="note">Al confirmar se guardan estos totales, la fecha y tu usuario. Los movimientos y liquidaciones del mes quedarán solo para consulta.</div>
+        {% endif %}
+      </div>
+      <div class="ventana__pie">
+        <button type="button" class="btn btn-doma-secundario" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-primary btn-doma"{% if resumen.provisional %} disabled{% endif %}>Cerrar mes</button>
+      </div>
+    </form>
+  </div>
+</div>

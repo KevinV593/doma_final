@@ -1,0 +1,39 @@
+{# Configurar porcentaje (RF-53). Maqueta PANT-07 · 2. #}
+<div class="modal fade ventana" id="ventana-porcentaje" tabindex="-1" aria-labelledby="ventana-porcentaje-titulo" aria-hidden="true" data-abrir>
+  <div class="modal-dialog modal-dialog-centered ventana__dialogo--media">
+    <form method="post" action="{% url 'finanzas:porcentaje' c.pk %}" class="modal-content ventana__contenido">
+      {% csrf_token %}
+      <input type="hidden" name="propiedad" value="{{ propiedad.codigo }}">
+      <input type="hidden" name="mes" value="{{ mes|date:'Y-m' }}">
+      <div class="ventana__cabecera">
+        <div class="d-flex align-items-center gap-3">
+          <span class="ventana__icono" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 5 5 19M7.5 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM16.5 18a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg></span>
+          <div>
+            <h2 class="ventana__titulo" id="ventana-porcentaje-titulo">Configurar porcentaje</h2>
+            <p class="ventana__subtitulo">{{ c.contraparte }}</p>
+          </div>
+        </div>
+        <button type="button" class="ventana__cerrar" data-bs-dismiss="modal" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="modal-body ventana__cuerpo">
+        <div class="titular-fijo">
+          <span>{{ propiedad.codigo }} · {{ propiedad.direccion }}</span>
+          <span class="titular-fijo__nota">Inmueble</span>
+        </div>
+        <fieldset class="campo">
+          <legend class="campo__etiqueta">Porcentaje de comisión <span class="campo__obligatorio">*</span></legend>
+          <div class="opciones" role="radiogroup">
+            {% for valor, texto in form_porcentaje.porcentaje.field.choices %}
+            <label class="opcion"><input type="radio" name="porcentaje" value="{{ valor }}"{% if form_porcentaje.porcentaje.value|stringformat:"s" == valor|stringformat:"s" %} checked{% endif %}><span>{{ texto }}</span></label>
+            {% endfor %}
+          </div>
+        </fieldset>
+        <p class="campo__ayuda mb-0">Si cambias un porcentaje ya usado, las liquidaciones de los meses abiertos quedan pendientes de recálculo.</p>
+      </div>
+      <div class="ventana__pie">
+        <button type="button" class="btn btn-doma-secundario" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-primary btn-doma">Guardar porcentaje</button>
+      </div>
+    </form>
+  </div>
+</div>
