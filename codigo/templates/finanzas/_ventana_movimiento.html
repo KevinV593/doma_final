@@ -1,0 +1,76 @@
+{# Registrar (RF-48, RF-49) o corregir (RF-51) un movimiento. Maqueta: «Modal: Registrar movimiento». #}
+{% with f=form_movimiento e=movimiento_editado %}
+<div class="modal fade ventana" id="ventana-movimiento" tabindex="-1" aria-labelledby="ventana-movimiento-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable ventana__dialogo--media">
+    <form method="post" action="{% if e %}{% url 'finanzas:editar' propiedad.codigo e.pk %}{% else %}{% url 'finanzas:nuevo' propiedad.codigo %}{% endif %}" enctype="multipart/form-data" class="modal-content ventana__contenido" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="mes_vista" value="{{ mes|date:'Y-m' }}">
+      <div class="ventana__cabecera">
+        <div class="d-flex align-items-center gap-3">
+          <span class="ventana__icono" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/></svg></span>
+          <div>
+            <h2 class="ventana__titulo" id="ventana-movimiento-titulo">{% if e %}Corregir movimiento{% else %}Registrar movimiento{% endif %}</h2>
+            <p class="ventana__subtitulo">Se asocia al mes de la fecha, que debe estar abierto.</p>
+          </div>
+        </div>
+        <button type="button" class="ventana__cerrar" data-bs-dismiss="modal" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="modal-body ventana__cuerpo">
+        {% if f.non_field_errors %}{% include "usuarios/_alerta_error.html" with texto=f.non_field_errors.0 %}{% endif %}
+        <div class="titular-fijo">
+          <span>{{ propiedad.codigo }}{% if propiedad.identificador_unidad %} · {{ propiedad.identificador_unidad }}{% endif %} · {{ propiedad.direccion }}</span>
+          <span class="titular-fijo__nota">Propiedad</span>
+        </div>
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <fieldset class="campo">
+              <legend class="campo__etiqueta">Tipo <span class="campo__obligatorio">*</span></legend>
+              <div class="opciones" role="radiogroup">
+                <label class="opcion"><input type="radio" name="tipo" value="ingreso"{% if f.tipo.value == "ingreso" %} checked{% endif %}><span>Ingreso</span></label>
+                <label class="opcion"><input type="radio" name="tipo" value="egreso"{% if f.tipo.value == "egreso" %} checked{% endif %}><span>Egreso</span></label>
+              </div>
+              {% for error in f.tipo.errors %}<div class="campo-error">{{ error }}</div>{% endfor %}
+            </fieldset>
+          </div>
+          <div class="col-sm-6">{% include "propiedades/_campo.html" with campo=f.fecha obligatorio=True tipo="date" %}</div>
+          <div class="col-12">{% include "propiedades/_campo.html" with campo=f.concepto obligatorio=True marcador="Ej. Alquiler de noviembre, mantenimiento" %}</div>
+          <div class="col-sm-6">{% include "propiedades/_campo.html" with campo=f.monto obligatorio=True prefijo="USD" decimal=True marcador="0,00" %}</div>
+          <div class="col-sm-6">
+            <label class="casilla casilla--junto-a-campo"><input type="checkbox" name="es_cobro_alquiler" data-cobro{% if f.es_cobro_alquiler.value %} checked{% endif %}> Es un cobro de alquiler</label>
+          </div>
+          <div class="col-12" data-bloque-contrato{% if not f.es_cobro_alquiler.value %} hidden{% endif %}>
+            <div class="campo">
+              <label for="id_contrato" class="campo__etiqueta">Contrato del cobro <span class="campo__obligatorio">*</span></label>
+              <select name="contrato" id="id_contrato" class="form-select campo__control{% if f.contrato.errors %} is-invalid{% endif %}">
+                {% for valor, texto in f.contrato.field.choices %}<option value="{{ valor }}"{% if f.contrato.value|stringformat:"s" == valor|stringformat:"s" %} selected{% endif %}>{{ texto }}</option>{% endfor %}
+              </select>
+              {% for error in f.contrato.errors %}<div class="campo-error">{{ error }}</div>{% endfor %}
+              <div class="campo__ayuda">Contratos de renta fija o temporal de esta propiedad, aunque ya hayan terminado.</div>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="campo">
+              <span class="campo__etiqueta">Comprobante en PDF <span class="text-secondary fw-normal">(opcional)</span></span>
+              <label class="adjunto-pdf{% if f.comprobante_archivo.errors %} adjunto-pdf--error{% endif %}" for="id_comprobante_archivo">
+                <span class="adjunto-pdf__icono" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H6v18h12V7zM14 3v4h4M12 11v6M9 14l3-3 3 3"/></svg></span>
+                <span class="adjunto-pdf__texto">
+                  <strong data-nombre-pdf>{% if adjunto_comprobante %}{{ adjunto_comprobante.nombre }}{% elif e.comprobante %}Comprobante actual adjunto{% else %}Selecciona el comprobante{% endif %}</strong>
+                  <span>{% if adjunto_comprobante or e.comprobante %}Elige otro archivo solo si quieres reemplazarlo.{% else %}Formato aceptado: PDF · Tamaño máximo: 10 MB{% endif %}</span>
+                </span>
+                <span class="btn btn-doma-secundario btn-sm adjunto-pdf__boton">Examinar</span>
+                <input type="file" name="comprobante_archivo" id="id_comprobante_archivo" accept="application/pdf,.pdf" class="visually-hidden" data-archivo-pdf>
+              </label>
+              <input type="hidden" name="comprobante_token" value="{{ adjunto_comprobante.token|default:'' }}">
+              {% for error in f.comprobante_archivo.errors %}<div class="campo-error">{{ error }}</div>{% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="ventana__pie">
+        <button type="button" class="btn btn-doma-secundario" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-primary btn-doma">{% if e %}Guardar corrección{% else %}Registrar movimiento{% endif %}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endwith %}

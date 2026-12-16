@@ -11,5 +11,6 @@ urlpatterns = [
     path("propiedades/<str:codigo>/contratos/", include("contratos.urls")),
     path("propiedades/<str:codigo>/incidencias/", include("inventario.urls_incidencias")),
     path("propiedades/", include("propiedades.urls")),
+    path("movimientos/", include("finanzas.urls")),
     path("admin/", admin.site.urls),
 ]
