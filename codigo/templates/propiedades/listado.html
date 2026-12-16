@@ -7,9 +7,9 @@
     <h1 class="pagina__titulo">{{ titulo }}</h1>
     <p class="pagina__subtitulo mb-0">{{ subtitulo }}</p>
   </div>
-  <a href="{% url 'propiedades:nueva' %}" class="btn btn-primary btn-lg pagina__accion" data-bs-toggle="modal" data-bs-target="#ventana-nueva" role="button">
+  {% if not ver_bajas %}<a href="{% url 'propiedades:nueva' %}" class="btn btn-primary btn-lg pagina__accion" data-bs-toggle="modal" data-bs-target="#ventana-nueva" role="button">
     <span aria-hidden="true">+</span> Nueva propiedad
-  </a>
+  </a>{% endif %}
 </div>
 
 <form method="get" class="barra-filtros" id="filtros">
@@ -38,17 +38,25 @@
   </div>
 </form>
 
-<div class="chips-estado mb-4" role="group" aria-label="Estado">
+{% if ver_bajas %}
+<input type="hidden" name="bajas" value="1" form="filtros">
+<p class="mb-4"><a href="?vista={{ vista }}" class="enlace-detalle">← Volver a las propiedades activas</a></p>
+{% else %}
+<div class="chips-estado mb-2" role="group" aria-label="Estado">
   <a href="?{{ query_sin_estado }}" class="chip{% if not filtros.ocupacion %} activo{% endif %}">Todos</a>
   {% for valor, texto in estados %}
   <a href="?{% if query_sin_estado %}{{ query_sin_estado }}&{% endif %}estado={{ valor }}" class="chip{% if filtros.ocupacion == valor %} activo{% endif %}">{{ texto }}</a>
   {% endfor %}
 </div>
+<p class="mb-4 small"><a href="?vista={{ vista }}&bajas=1" class="enlace-suave">Ver propiedades dadas de baja</a></p>
+{% endif %}
 
 {% if not pagina.object_list %}
   <div class="vacio text-center">
     <img src="{% static 'img/miniatura_propiedad.png' %}" alt="" class="vacio__imagen mb-3">
-    {% if hay_filtros %}
+    {% if ver_bajas and not hay_filtros %}
+      <p class="fw-semibold mb-1">No hay propiedades dadas de baja.</p>
+    {% elif hay_filtros %}
       <p class="fw-semibold mb-1">Ninguna propiedad coincide con la búsqueda.</p>
       <a href="?vista={{ vista }}">Quitar filtros</a>
     {% elif es_admin %}

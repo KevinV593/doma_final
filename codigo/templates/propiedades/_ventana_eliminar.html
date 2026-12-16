@@ -1,0 +1,33 @@
+{% comment %}Eliminar una propiedad registrada por error (RF-12): muestra el código y la dirección y pide confirmación.{% endcomment %}
+<div class="modal fade ventana" id="ventana-eliminar" tabindex="-1" aria-labelledby="ventana-eliminar-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered ventana__dialogo--media">
+    <form method="post" action="{% url 'propiedades:eliminar' propiedad.codigo %}" class="modal-content ventana__contenido">
+      {% csrf_token %}
+      <div class="ventana__cabecera">
+        <div class="d-flex align-items-center gap-3">
+          <span class="ventana__icono ventana__icono--peligro" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span>
+          <div>
+            <h2 class="ventana__titulo" id="ventana-eliminar-titulo">Eliminar propiedad</h2>
+            <p class="ventana__subtitulo">Úsalo solo si la registraste por error.</p>
+          </div>
+        </div>
+        <button type="button" class="ventana__cerrar" data-bs-dismiss="modal" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body ventana__cuerpo">
+        <div class="cuadro-datos">
+          <dl class="cuadro-datos__fila border-0 m-0 p-0">
+            <div><dt>Código</dt><dd>{{ propiedad.codigo }}</dd></div>
+            <div><dt>Dirección</dt><dd>{{ propiedad.direccion }}{% if propiedad.identificador_unidad %} · {{ propiedad.identificador_unidad }}{% endif %}</dd></div>
+          </dl>
+        </div>
+        <p class="mb-0 small">Solo tiene sus datos de registro y su titularidad inicial, así que se borrará por completo. Esta acción no se puede deshacer.</p>
+      </div>
+      <div class="ventana__pie">
+        <button type="button" class="btn btn-doma-secundario" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-doma btn-doma-peligro-lleno">Eliminar propiedad</button>
+      </div>
+    </form>
+  </div>
+</div>

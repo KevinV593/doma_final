@@ -3,7 +3,7 @@
   <div class="campo__envoltura{% if prefijo %} campo__envoltura--prefijo{% endif %}{% if sufijo %} campo__envoltura--sufijo{% endif %}">
     {% if prefijo %}<span class="campo__adorno campo__adorno--inicio" aria-hidden="true">{{ prefijo }}</span>{% endif %}
     <input type="{{ tipo|default:'text' }}" name="{{ campo.html_name }}" id="{{ campo.id_for_label }}"
-           value="{{ campo.value|default_if_none:'' }}" class="form-control campo__control{% if campo.errors %} is-invalid{% endif %}"
+           value="{% if decimal %}{{ campo.value|default_if_none:''|stringformat:'s' }}{% else %}{{ campo.value|default_if_none:'' }}{% endif %}" class="form-control campo__control{% if campo.errors %} is-invalid{% endif %}"
            {% if decimal %}inputmode="decimal"{% endif %}{% if marcador %} placeholder="{{ marcador }}"{% endif %}
            {% for nombre, valor in campo.field.widget.attrs.items %} {{ nombre }}="{{ valor }}"{% endfor %}>
     {% if sufijo %}<span class="campo__adorno campo__adorno--fin" aria-hidden="true">{{ sufijo }}</span>{% endif %}

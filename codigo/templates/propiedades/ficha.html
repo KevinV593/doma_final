@@ -2,51 +2,148 @@
 {% load static %}
 {% block titulo %}{{ propiedad.codigo }}{% endblock %}
 {% block pagina %}
-<a href="{% url 'propiedades:listado' %}?{{ request.GET.urlencode }}" class="enlace-detalle d-inline-block mb-3"><span aria-hidden="true">←</span> Volver al listado</a>
-<div class="tarjeta-propiedad ficha">
-  <div class="d-flex flex-wrap gap-4 align-items-center mb-4">
-    <img src="{% static 'img/miniatura_propiedad.png' %}" alt="" class="tarjeta-propiedad__imagen">
-    <div>
-      {% with p=propiedad %}{% include "propiedades/_estado.html" %}{% endwith %}
-      <h1 class="pagina__titulo mb-0">{{ propiedad.codigo }}</h1>
-      <p class="pagina__subtitulo mb-0">{{ propiedad.get_tipo_display }}</p>
-    </div>
+{% with p=propiedad %}
+<a href="{% url 'propiedades:listado' %}{% if not activa %}?bajas=1{% endif %}" class="enlace-volver">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+  Volver a propiedades
+</a>
+
+<div class="ficha-cabecera">
+  <div class="ficha-cabecera__titulo">
+    <h1 class="pagina__titulo mb-0">{{ p.codigo }}{% if p.identificador_unidad %} · {{ p.identificador_unidad }}{% endif %}</h1>
+    {% if activa %}
+      {% include "propiedades/_estado.html" %}
+    {% else %}
+      <span class="estado-pill estado-pill--baja">Dada de baja</span>
+    {% endif %}
+    {% if titular %}<span class="chip-borde chip-borde--suave">Titular: {{ titular.propietario.get_full_name }}</span>{% endif %}
   </div>
-  <dl class="row mb-0 ficha__datos">
-    <dt class="col-sm-4">Dirección</dt><dd class="col-sm-8">{{ propiedad.direccion }}</dd>
-    {% if propiedad.es_unidad %}<dt class="col-sm-4">Identificador de unidad</dt><dd class="col-sm-8">{{ propiedad.identificador_unidad }}</dd>{% endif %}
-    <dt class="col-sm-4">Superficie</dt><dd class="col-sm-8">{{ propiedad.superficie_m2|floatformat:"-2" }} m²</dd>
-    <dt class="col-sm-4">Valor de adquisición</dt><dd class="col-sm-8">USD {{ propiedad.valor_adquisicion|floatformat:"2g" }}</dd>
-    <dt class="col-sm-4">Año de adquisición</dt><dd class="col-sm-8">{{ propiedad.anio_adquisicion }}</dd>
-    <dt class="col-sm-4">Titular vigente</dt><dd class="col-sm-8">{% if titular %}{{ titular.propietario.get_full_name }} <span class="text-secondary">desde {{ titular.fecha_efectiva|date:"j \d\e F \d\e Y" }}</span>{% else %}—{% endif %}</dd>
-  </dl>
+  {% if activa %}
+  <div class="d-flex flex-wrap gap-2">
+    <button type="button" class="btn btn-doma-secundario" data-bs-toggle="modal" data-bs-target="#ventana-editar">
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="btn-doma__icono"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>
+      Editar
+    </button>
+    {% if se_puede_eliminar %}
+    <button type="button" class="btn btn-doma-peligro" data-bs-toggle="modal" data-bs-target="#ventana-eliminar">
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="btn-doma__icono"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>
+      Eliminar
+    </button>
+    {% else %}
+    <button type="button" class="btn btn-doma-peligro" data-bs-toggle="modal" data-bs-target="#ventana-baja">
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="btn-doma__icono"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9M10 13h4"/></svg>
+      Dar de baja
+    </button>
+    {% endif %}
+  </div>
+  {% endif %}
 </div>
 
+{% if not activa %}
+<div class="aviso aviso--baja" role="note">
+  Dada de baja el {{ p.fecha_baja|date:"j \d\e F \d\e Y" }}{% if p.baja_por %} por {{ p.baja_por.get_full_name }}{% endif %}. Solo puede consultarse.
+</div>
+{% endif %}
+
+<nav class="pestanas" role="tablist" aria-label="Secciones de la propiedad">
+  <button class="pestanas__item{% if pestana == 'general' %} active{% endif %}" id="pestana-general" data-bs-toggle="tab" data-bs-target="#panel-general" type="button" role="tab" aria-controls="panel-general" aria-selected="{% if pestana == 'general' %}true{% else %}false{% endif %}">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+    Información general
+  </button>
+  <button class="pestanas__item{% if pestana == 'titularidad' %} active{% endif %}" id="pestana-titularidad" data-bs-toggle="tab" data-bs-target="#panel-titularidad" type="button" role="tab" aria-controls="panel-titularidad" aria-selected="{% if pestana == 'titularidad' %}true{% else %}false{% endif %}">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/></svg>
+    Historial de titularidad
+  </button>
+</nav>
+
+<div class="tab-content">
+  <section class="tab-pane fade{% if pestana == 'general' %} show active{% endif %}" id="panel-general" role="tabpanel" aria-labelledby="pestana-general">
+    <div class="panel">
+      <dl class="datos-ficha">
+        <div><dt>Titular actual</dt><dd class="datos-ficha__destacado">{% if titular %}{{ titular.propietario.get_full_name }}{% else %}—{% endif %}</dd></div>
+        <div><dt>Tipo de propiedad</dt><dd class="datos-ficha__destacado">{{ p.get_tipo_display }}</dd></div>
+        <div><dt>Modalidad vigente</dt><dd class="datos-ficha__destacado datos-ficha__acento">{% if p.ocupacion == "renta_fija" %}Renta fija{% elif p.ocupacion == "renta_temporal" %}Renta temporal{% elif p.ocupacion == "anticresis" %}Anticresis{% else %}Libre{% endif %}</dd></div>
+        <div><dt>Código</dt><dd>{{ p.codigo }}</dd></div>
+        <div><dt>Dirección</dt><dd>{{ p.direccion }}</dd></div>
+        <div><dt>Identificador de unidad</dt><dd>{{ p.identificador_unidad|default:"No es una unidad" }}</dd></div>
+        <div><dt>Superficie</dt><dd>{{ p.superficie_m2|floatformat:"-2" }} m²</dd></div>
+        <div><dt>Valor y año de adquisición</dt><dd>USD {{ p.valor_adquisicion|floatformat:"2g" }} · {{ p.anio_adquisicion }}</dd></div>
+        <div><dt>Titular desde</dt><dd>{% if titular %}{{ titular.fecha_efectiva|date:"j \d\e F \d\e Y" }}{% else %}—{% endif %}</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="tab-pane fade{% if pestana == 'titularidad' %} show active{% endif %}" id="panel-titularidad" role="tabpanel" aria-labelledby="pestana-titularidad">
+    <div class="panel p-0">
+      <div class="panel__cabecera">
+        <h2 class="panel__titulo">Historial de titularidad</h2>
+        <p class="panel__subtitulo">Titulares de la propiedad desde su registro. El código se conserva en cada cambio.</p>
+      </div>
+      <div class="table-responsive">
+        <table class="table tabla-doma align-middle mb-0">
+          <thead>
+            <tr><th scope="col">Titular</th><th scope="col">Cédula</th><th scope="col">Desde</th><th scope="col">Hasta</th><th scope="col">Estado</th></tr>
+          </thead>
+          <tbody>
+            {% for t in titularidades %}
+            <tr>
+              <td class="fw-semibold">{{ t.propietario.get_full_name }}</td>
+              <td>{{ t.propietario.cedula }}</td>
+              <td>{{ t.fecha_efectiva|date:"d/m/Y" }}</td>
+              <td>{% if t.fin %}{{ t.fin|date:"d/m/Y" }}{% else %}—{% endif %}</td>
+              <td>{% if t.fin %}<span class="estado-pill estado-pill--libre">Anterior</span>{% else %}<span class="estado-pill estado-pill--renta_fija">Vigente</span>{% endif %}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+{% if activa %}
+  {% include "propiedades/_ventana_editar.html" with form=form_editar %}
+  {% if se_puede_eliminar %}
+    {% include "propiedades/_ventana_eliminar.html" %}
+  {% else %}
+    {% include "propiedades/_ventana_baja.html" %}
+  {% endif %}
+{% endif %}
+
 {% if recien_registrada %}
-<div class="modal fade" id="confirmacion-alta" tabindex="-1" aria-labelledby="confirmacion-alta-titulo" aria-hidden="true">
+<div class="modal fade ventana" id="confirmacion-alta" tabindex="-1" aria-labelledby="confirmacion-alta-titulo" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content confirmacion">
+    <div class="modal-content ventana__contenido">
       <div class="modal-body p-4 text-center">
-        <img src="{% static 'img/miniatura_propiedad.png' %}" alt="" class="tarjeta-propiedad__imagen mb-3">
-        <h2 class="h4 fw-bold" id="confirmacion-alta-titulo">Propiedad registrada</h2>
-        <p class="confirmacion__codigo">{{ propiedad.codigo }}</p>
-        <dl class="confirmacion__datos text-start">
-          <dt>Tipo</dt><dd>{{ propiedad.get_tipo_display }}</dd>
-          <dt>Ubicación</dt><dd>{{ propiedad.direccion }}{% if propiedad.identificador_unidad %} · {{ propiedad.identificador_unidad }}{% endif %}</dd>
-          <dt>Titular registrado</dt><dd>{{ titular.propietario.get_full_name }}</dd>
+        <span class="ventana__icono ventana__icono--grande mb-3" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>
+        </span>
+        <h2 class="ventana__titulo mb-2" id="confirmacion-alta-titulo">Propiedad registrada</h2>
+        <p class="confirmacion__codigo">{{ p.codigo }}</p>
+        <dl class="cuadro-datos__fila text-start border-0 pb-0">
+          <div><dt>Tipo</dt><dd>{{ p.get_tipo_display }}</dd></div>
+          <div><dt>Ubicación</dt><dd>{{ p.direccion }}{% if p.identificador_unidad %} · {{ p.identificador_unidad }}{% endif %}</dd></div>
+          <div><dt>Titular registrado</dt><dd>{{ titular.propietario.get_full_name }}</dd></div>
         </dl>
         <div class="d-grid gap-2 mt-4">
-          <button type="button" class="btn btn-primary" disabled title="El inventario llega en un siguiente paso">Registrar inventario</button>
-          <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Ver ficha de la propiedad</button>
+          <button type="button" class="btn btn-primary btn-doma justify-content-center" disabled title="El inventario llega en un siguiente paso">Registrar inventario</button>
+          <button type="button" class="btn btn-doma-secundario justify-content-center" data-bs-dismiss="modal">Ver ficha de la propiedad</button>
         </div>
       </div>
     </div>
   </div>
 </div>
 {% endif %}
+{% endwith %}
 {% endblock %}
 {% block scripts %}
-{% if recien_registrada %}
-<script>bootstrap.Modal.getOrCreateInstance(document.getElementById("confirmacion-alta")).show();</script>
-{% endif %}
+<script>
+  (function () {
+    const interruptor = document.querySelector("[data-es-unidad]");
+    const bloque = document.querySelector("[data-identificador]");
+    if (interruptor) { interruptor.addEventListener("change", function () { bloque.hidden = !interruptor.checked; }); }
+    {% if ventana == "editar" %}bootstrap.Modal.getOrCreateInstance(document.getElementById("ventana-editar")).show();{% endif %}
+    {% if recien_registrada %}bootstrap.Modal.getOrCreateInstance(document.getElementById("confirmacion-alta")).show();{% endif %}
+  })();
+</script>
 {% endblock %}

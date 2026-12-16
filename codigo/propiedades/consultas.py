@@ -66,3 +66,50 @@ def filtrar(propiedades, buscar="", tipo="", ocupacion="", propietario=""):
     if propietario.isdigit():
         propiedades = propiedades.filter(titular_id=int(propietario))
     return propiedades
+
+
+def propiedades_consultables(usuario):
+    """Ficha: además de las activas, las dadas de baja siguen disponibles para consulta histórica (RF-13).
+    Administrador: todas. Propietario: aquellas de las que es titular vigente."""
+    if usuario.rol == Rol.ADMINISTRADOR:
+        return Propiedad.objects.all()
+    if usuario.rol == Rol.PROPIETARIO:
+        return Propiedad.objects.filter(titularidades__fin__isnull=True, titularidades__propietario=usuario)
+    return Propiedad.objects.none()
+
+
+def propiedades_de_baja(usuario):
+    """Propiedades dadas de baja que el usuario puede consultar (RF-13)."""
+    return propiedades_consultables(usuario).filter(estado=EstadoPropiedad.BAJA)
+
+
+def contrato_vigente(propiedad, hoy=None):
+    """Contrato que cubre el día indicado (impide la baja, RF-13)."""
+    hoy = hoy or timezone.localdate()
+    return (
+        Contrato.objects.filter(propiedad=propiedad, fecha_inicio__lte=hoy)
+        .filter(Q(fecha_fin__isnull=True) | Q(fecha_fin__gte=hoy))
+        .first()
+    )
+
+
+def historial_registrado(propiedad):
+    """Lo que obliga a conservar la propiedad con su historial (RF-13). Vacío: se puede eliminar (RF-12)."""
+    from finanzas.models import Movimiento, Periodo
+    from inventario.models import Bien, Incidencia, Zona
+
+    motivos = []
+    if Contrato.objects.filter(propiedad=propiedad).exists():
+        motivos.append("contratos")
+    if Movimiento.objects.filter(propiedad=propiedad).exists() or Periodo.objects.filter(propiedad=propiedad).exists():
+        motivos.append("movimientos financieros")
+    if (
+        Zona.objects.filter(inventario__propiedad=propiedad).exists()
+        or Bien.objects.filter(inventario__propiedad=propiedad).exists()
+    ):
+        motivos.append("inventario registrado")
+    if Incidencia.objects.filter(propiedad=propiedad).exists():
+        motivos.append("incidencias")
+    if propiedad.titularidades.count() > 1:
+        motivos.append("titularidades anteriores")
+    return motivos
