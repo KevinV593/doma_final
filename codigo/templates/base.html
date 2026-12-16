@@ -1,0 +1,25 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Doma{% endblock %} · Gestión inmobiliaria</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/doma.css' %}">
+</head>
+<body>
+  {% block contenido %}{% endblock %}
+  <script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+  <script>
+    document.querySelectorAll("[data-ver-clave]").forEach(function (boton) {
+      boton.addEventListener("click", function () {
+        const campo = document.getElementById(boton.dataset.verClave);
+        const mostrar = campo.type === "password";
+        campo.type = mostrar ? "text" : "password";
+        boton.setAttribute("aria-label", mostrar ? "Ocultar contraseña" : "Mostrar contraseña");
+      });
+    });
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

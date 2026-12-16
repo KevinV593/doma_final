@@ -1,0 +1,70 @@
+/* Personalización de Bootstrap 5.3 para Doma. Cambia aquí los colores sin compilar Sass. */
+@font-face { font-family: "DM Sans"; font-weight: 400; font-display: swap; src: url("../vendor/fuentes/dm-sans-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "DM Sans"; font-weight: 500; font-display: swap; src: url("../vendor/fuentes/dm-sans-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "DM Sans"; font-weight: 600; font-display: swap; src: url("../vendor/fuentes/dm-sans-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "DM Sans"; font-weight: 700; font-display: swap; src: url("../vendor/fuentes/dm-sans-latin-700-normal.woff2") format("woff2"); }
+
+:root {
+  --doma-morado: #4b0082;
+  --doma-morado-hover: #3d006b;
+  --doma-morado-claro: #ede9f7;
+  --doma-fondo-lateral: #f4f1f8;
+  --doma-texto: #25232a;
+  --doma-texto-suave: #5f5b66;
+  --doma-error: #ba1a1a;
+  --doma-error-fondo: #ffdad6;
+  --doma-error-borde: #eaa09e;
+
+  --bs-primary: var(--doma-morado);
+  --bs-primary-rgb: 75, 0, 130;
+  --bs-body-font-family: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bs-body-color: var(--doma-texto);
+  --bs-border-radius: .5rem;
+  --bs-link-color: var(--doma-morado);
+  --bs-link-color-rgb: 75, 0, 130;
+  --bs-link-hover-color: var(--doma-morado-hover);
+  --bs-form-invalid-color: var(--doma-error);
+  --bs-form-invalid-border-color: var(--doma-error);
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--doma-morado);
+  --bs-btn-border-color: var(--doma-morado);
+  --bs-btn-hover-bg: var(--doma-morado-hover);
+  --bs-btn-hover-border-color: var(--doma-morado-hover);
+  --bs-btn-active-bg: var(--doma-morado-hover);
+  --bs-btn-active-border-color: var(--doma-morado-hover);
+  --bs-btn-disabled-bg: var(--doma-morado);
+  --bs-btn-disabled-border-color: var(--doma-morado);
+  font-weight: 600;
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--doma-morado);
+  --bs-btn-border-color: var(--doma-morado);
+  --bs-btn-hover-bg: var(--doma-morado);
+  --bs-btn-hover-border-color: var(--doma-morado);
+  --bs-btn-active-bg: var(--doma-morado-hover);
+  font-weight: 600;
+}
+.form-control:focus { border-color: var(--doma-morado); box-shadow: 0 0 0 .2rem rgba(75, 0, 130, .15); }
+
+/* Pantalla de acceso */
+.acceso { min-height: 100vh; }
+.acceso__lateral { background: var(--doma-fondo-lateral); }
+.acceso__ilustracion { max-height: 80vh; width: 100%; object-fit: contain; border-radius: 1rem; }
+.acceso__formulario { max-width: 30rem; width: 100%; }
+.acceso__logo { height: 4rem; width: auto; }
+.acceso__titulo { font-weight: 700; font-size: 2rem; color: var(--doma-texto); }
+.acceso__subtitulo { color: var(--doma-texto-suave); }
+.acceso .form-label { font-weight: 500; }
+.acceso .form-control { padding: .8rem 1rem; }
+.acceso__ver-clave { color: var(--doma-morado); border-color: var(--bs-border-color); background: #fff; }
+.acceso__ver-clave:hover { color: var(--doma-morado-hover); background: var(--doma-morado-claro); }
+.is-invalid ~ .acceso__ver-clave, .was-invalid .acceso__ver-clave { border-color: var(--doma-error); }
+.alerta-doma {
+  background: var(--doma-error-fondo);
+  border: 1px solid var(--doma-error-borde);
+  color: var(--doma-error);
+  border-radius: .5rem;
+}
+.acceso .form-control.is-invalid { background-image: none; padding-right: 1rem; }

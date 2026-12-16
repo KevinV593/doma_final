@@ -1,7 +1,8 @@
 # Sistema web de gestión inmobiliaria · Base de datos del incremento 1
 
-Proyecto Django 5.2 con PostgreSQL 17. Por ahora contiene solo la base de datos: modelos, usuario propio
-con cédula y rol, grupos por rol, migraciones con las reglas de integridad y pruebas. No tiene pantallas.
+Proyecto Django 5.2 con PostgreSQL 17. Contiene la base de datos (modelos, usuario propio con cédula y rol,
+grupos por rol, migraciones con las reglas de integridad y pruebas) y la pantalla de acceso: iniciar sesión con
+cédula y registro de Propietarios.
 
 El diseño está en `../diseno/modelo_datos_incremento_1.html` (o `.md`) y el diagrama en
 `../diseno/diagrama_er_incremento_1.pdf`.
@@ -17,6 +18,8 @@ El diseño está en `../diseno/modelo_datos_incremento_1.html` (o `.md`) y el di
 | `inventario/` | Inventario, zona, bien e incidencia |
 | `finanzas/` | Período mensual, movimiento y liquidación de comisión |
 | `comun/` | Expresiones de PostgreSQL y datos de apoyo para las pruebas |
+| `templates/` | Plantillas HTML (Django las renderiza en el servidor) |
+| `static/` | Bootstrap 5.3 instalado localmente (`static/vendor/bootstrap`), fuente DM Sans, `css/doma.css` con los colores e imágenes |
 
 Las reglas que garantiza PostgreSQL están en las migraciones `*/migrations/0002_reglas_sql.py`
 (triggers, secuencias y referencias compuestas) y en los `Meta.constraints` de cada modelo.
@@ -61,7 +64,7 @@ Abre PowerShell en esta carpeta (`codigo`).
    python manage.py migrate
    ```
 
-5. Comprueba las reglas (55 pruebas que intentan romperlas):
+5. Comprueba las reglas (pruebas que intentan romperlas):
 
    ```powershell
    python manage.py test
@@ -76,7 +79,18 @@ Abre PowerShell en esta carpeta (`codigo`).
    python manage.py runserver
    ```
 
-   Entra a http://127.0.0.1:8000/admin/ con tu cédula para ver las tablas.
+   - Pantalla de acceso: http://127.0.0.1:8000/iniciar-sesion/
+   - Panel para revisar las tablas y activar cuentas: http://127.0.0.1:8000/admin/
+
+## Acceso y registro
+
+- Se inicia sesión con cédula y contraseña.
+- «Registrar» crea una cuenta con rol Propietario y **inactiva**. El Administrador la activa en el panel
+  (Usuarios → marcar «Activo»). Mientras no esté activa, el login muestra «Tu cuenta todavía no está activa».
+- Las cuentas de Administrador y Contador las crea el Administrador desde el panel.
+- Para cambiar colores, edita las variables al inicio de `static/css/doma.css` (por ejemplo `--doma-morado`).
+- La ilustración y el logo de `static/img/` se recortaron de tu diseño de referencia; puedes reemplazarlos
+  por los archivos originales con el mismo nombre.
 
 ## Revisar la base directamente
 

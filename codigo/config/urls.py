@@ -1,7 +1,11 @@
-"""Rutas. Por ahora solo el panel de administración para revisar los datos."""
+"""Rutas del sistema."""
 from django.contrib import admin
-from django.urls import path
+from django.urls import include, path
+
+from usuarios.views import inicio
 
 urlpatterns = [
+    path("", inicio, name="inicio"),
+    path("", include("usuarios.urls")),
     path("admin/", admin.site.urls),
 ]

@@ -74,6 +74,7 @@ DATABASES = {
 }
 
 AUTH_USER_MODEL = "usuarios.Usuario"
+AUTHENTICATION_BACKENDS = ["usuarios.backends.CedulaBackend"]
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
@@ -89,7 +90,12 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = "static/"
-STATIC_ROOT = BASE_DIR / "static_files"
+STATICFILES_DIRS = [BASE_DIR / "static"]  # Bootstrap 5.3 local, fuentes, estilos e imágenes
+STATIC_ROOT = BASE_DIR / "static_files"  # destino de collectstatic (lo sirve Apache)
+
+LOGIN_URL = "usuarios:iniciar_sesion"
+LOGIN_REDIRECT_URL = "inicio"
+LOGOUT_REDIRECT_URL = "usuarios:iniciar_sesion"
 
 # PDF de contratos, comprobantes y facturas. Solo se sirven a través de Django.
 MEDIA_URL = "media/"

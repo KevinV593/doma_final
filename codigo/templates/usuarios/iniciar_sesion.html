@@ -1,0 +1,28 @@
+{% extends "usuarios/acceso_base.html" %}
+{% block titulo %}Iniciar sesión{% endblock %}
+{% block formulario %}
+<h1 class="acceso__titulo mb-2">Iniciar sesión</h1>
+<p class="acceso__subtitulo mb-4">Accede a la plataforma de gestión inmobiliaria con tu cuenta.</p>
+
+{% for mensaje in messages %}
+  <div class="alert alert-success py-2" role="status">{{ mensaje }}</div>
+{% endfor %}
+{% if form.non_field_errors %}
+  {% include "usuarios/_alerta_error.html" with texto=form.non_field_errors.0 %}
+{% endif %}
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <div class="mb-3">
+    <label for="{{ form.username.id_for_label }}" class="form-label">Cédula</label>
+    <input type="text" name="{{ form.username.html_name }}" id="{{ form.username.id_for_label }}"
+           class="form-control{% if form.errors %} is-invalid{% endif %}"
+           value="{{ form.username.value|default_if_none:'' }}" placeholder="0102030405"
+           inputmode="numeric" maxlength="10" autocomplete="username" autofocus required>
+  </div>
+  {% include "usuarios/_campo_clave.html" with campo=form.password invalido=form.errors autocompletar="current-password" %}
+  <button type="submit" class="btn btn-primary w-100 py-2 mt-2">Ingresar</button>
+  <a href="{% url 'usuarios:registrar' %}" class="btn btn-outline-primary w-100 py-2 mt-3">Registrar</a>
+</form>
+{% endblock %}
