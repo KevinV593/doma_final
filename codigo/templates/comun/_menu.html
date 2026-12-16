@@ -13,13 +13,19 @@
 <li><span class="app__enlace deshabilitado" title="Disponible en un siguiente paso">
   <svg viewBox="0 0 24 24"><path d="M4 4h16v5H4zM5 9v11h14V9M10 13h4"/></svg>Inventario</span></li>
 <li>
-  <a class="app__enlace{% if seccion == 'finanzas' %} activo{% endif %}" href="{% url 'finanzas:movimientos' %}"{% if seccion == 'finanzas' %} aria-current="page"{% endif %}>
+  <a class="app__enlace{% if seccion == 'finanzas' and request.resolver_match.url_name != 'comisiones' %} activo{% endif %}" href="{% url 'finanzas:movimientos' %}"{% if seccion == 'finanzas' and request.resolver_match.url_name != 'comisiones' %} aria-current="page"{% endif %}>
     <svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/></svg>
     Movimientos
   </a>
 </li>
-<li><span class="app__enlace deshabilitado" title="Disponible en un siguiente paso">
-  <svg viewBox="0 0 24 24"><path d="M19 5 5 19M7.5 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM16.5 18a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg>Comisiones</span></li>
+{% if user.rol != "propietario" %}
+<li>
+  <a class="app__enlace{% if request.resolver_match.url_name == 'comisiones' %} activo{% endif %}" href="{% url 'finanzas:comisiones' %}"{% if request.resolver_match.url_name == 'comisiones' %} aria-current="page"{% endif %}>
+    <svg viewBox="0 0 24 24"><path d="M19 5 5 19M7.5 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM16.5 18a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg>
+    Comisiones
+  </a>
+</li>
+{% endif %}
 <li><span class="app__enlace deshabilitado" title="Disponible en un siguiente paso">
   <svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 16v-4M12 16V8M16 16v-6"/></svg>Reportes</span></li>
 {% endwith %}

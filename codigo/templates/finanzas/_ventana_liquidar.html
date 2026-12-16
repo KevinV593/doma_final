@@ -1,0 +1,48 @@
+{# Revisar y confirmar la liquidación (RF-54, RF-55). Maqueta PANT-07 · 3. #}
+<div class="modal fade ventana" id="ventana-liquidar" tabindex="-1" aria-labelledby="ventana-liquidar-titulo" aria-hidden="true" data-abrir>
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable ventana__dialogo--media">
+    <form method="post" action="{% url 'finanzas:liquidar' c.pk %}" class="modal-content ventana__contenido">
+      {% csrf_token %}
+      <input type="hidden" name="propiedad" value="{{ propiedad.codigo }}">
+      <input type="hidden" name="mes" value="{{ mes|date:'Y-m' }}">
+      <div class="ventana__cabecera">
+        <div class="d-flex align-items-center gap-3">
+          <span class="ventana__icono" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 10h8M8 14l2 2 4-4"/></svg></span>
+          <div>
+            <h2 class="ventana__titulo" id="ventana-liquidar-titulo">Revisar comisión</h2>
+            <p class="ventana__subtitulo">{{ c.contraparte }} · {{ mes_texto }}</p>
+          </div>
+        </div>
+        <button type="button" class="ventana__cerrar" data-bs-dismiss="modal" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="modal-body ventana__cuerpo">
+        <h3 class="ventana__seccion-titulo mb-0">Cobros incluidos</h3>
+        <div class="table-responsive bienes-consulta">
+          <table class="table tabla-doma tabla-doma--compacta align-middle mb-0">
+            <thead><tr><th scope="col">Fecha</th><th scope="col">Concepto</th><th scope="col" class="text-end">Monto</th></tr></thead>
+            <tbody>
+              {% for m in c.calculo.cobros %}
+              <tr><td>{{ m.fecha|date:"d/m/Y" }}</td><td>{{ m.concepto }}</td><td class="text-end text-nowrap">USD {{ m.monto|floatformat:"2g" }}</td></tr>
+              {% empty %}
+              <tr><td colspan="3" class="text-secondary">Sin cobros en el mes.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <dl class="descripciones">
+          <div><dt>Base calculada</dt><dd>USD {{ c.calculo.base|floatformat:"2g" }}</dd></div>
+          <div><dt>Porcentaje</dt><dd>{{ c.calculo.porcentaje|floatformat:"-2" }} %</dd></div>
+          <div><dt>Importe de la comisión</dt><dd class="datos-ficha__acento">USD {{ c.calculo.comision|floatformat:"2g" }}</dd></div>
+        </dl>
+        {% if not c.calculo.cobros %}<div class="aviso aviso--info mb-0" role="note">Sin cobros en el mes no se registra liquidación: la comisión es cero.{% if c.liquidacion %} Se quitará la liquidación anterior.{% endif %}</div>{% endif %}
+      </div>
+      <div class="ventana__pie">
+        <button type="button" class="btn btn-doma-secundario" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-primary btn-doma">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="btn-doma__icono"><path d="m5 12 5 5 9-10"/></svg>
+          Confirmar liquidación
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,107 @@
+{% extends "comun/app_base.html" %}
+{% block titulo %}Comisiones{% if propiedad %} · {{ propiedad.codigo }}{% endif %}{% endblock %}
+{% block pagina %}
+<div class="ficha-cabecera">
+  <div>
+    <h1 class="pagina__titulo mb-0">Comisiones</h1>
+    <p class="pagina__subtitulo mb-0 mt-1">Administrador externo: porcentaje pactado y liquidación mensual.</p>
+  </div>
+  {% if propiedad %}
+  <form method="get" class="selector-periodo" data-selector-periodo>
+    <label class="visually-hidden" for="selector-propiedad">Propiedad</label>
+    <select name="propiedad" id="selector-propiedad" class="form-select campo__control">
+      {% for p in propiedades %}<option value="{{ p.codigo }}"{% if p == propiedad %} selected{% endif %}>{{ p.codigo }}{% if p.identificador_unidad %} · {{ p.identificador_unidad }}{% endif %} · {{ p.direccion|truncatechars:28 }}</option>{% endfor %}
+    </select>
+    <label class="visually-hidden" for="selector-mes">Mes</label>
+    <input type="month" name="mes" id="selector-mes" value="{{ mes|date:'Y-m' }}" class="form-control campo__control">
+  </form>
+  {% endif %}
+</div>
+
+{% if not propiedad %}
+<div class="vacio text-center"><p class="fw-semibold mb-0">No hay propiedades registradas.</p></div>
+{% else %}
+<article class="panel p-0">
+  <section class="contrato-vigente">
+    <h2 class="panel__titulo">1. Configuración</h2>
+    <p class="panel__subtitulo mb-3">Porcentaje acordado con el administrador externo de cada contrato (20 %, 25 % o 30 %).</p>
+    {% if contratos %}
+    <div class="table-responsive">
+      <table class="table tabla-doma tabla-doma--compacta align-middle mb-0 tabla-bordeada">
+        <thead><tr><th scope="col">Administrador externo</th><th scope="col">Contrato</th><th scope="col">Porcentaje</th><th scope="col"><span class="visually-hidden">Acciones</span></th></tr></thead>
+        <tbody>
+          {% for c in contratos %}
+          <tr>
+            <td class="fw-semibold">{{ c.contraparte }}</td>
+            <td>{{ c.get_modalidad_display }} · {{ c.fecha_inicio|date:"d/m/Y" }} – {% if c.fecha_fin %}{{ c.fecha_fin|date:"d/m/Y" }}{% else %}sin vencimiento{% endif %}</td>
+            <td>{% if c.porcentaje_comision %}<span class="estado-pill estado-pill--libre">{{ c.porcentaje_comision|floatformat:"-2" }} %</span>{% else %}<span class="text-secondary">Sin configurar</span>{% endif %}</td>
+            <td class="text-end">{% if es_admin %}<a href="?propiedad={{ propiedad.codigo }}&mes={{ mes|date:'Y-m' }}&porcentaje={{ c.pk }}" class="btn btn-doma-secundario btn-sm">Configurar porcentaje</a>{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="vacio-corto mb-0">Esta propiedad no tiene contratos con administrador externo. Su comisión es cero.</p>
+    {% endif %}
+  </section>
+
+  <section class="contrato-vigente border-0">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div>
+        <h2 class="panel__titulo">2. Cálculo mensual · {{ mes_texto|capfirst }}</h2>
+        <p class="panel__subtitulo">Base: suma de los cobros de alquiler del contrato en el mes.</p>
+      </div>
+      {% if cerrado %}<span class="estado-contrato estado-contrato--terminado">Período cerrado</span>{% endif %}
+    </div>
+    {% if cerrado %}<div class="aviso aviso--info" role="note">El período está cerrado: las liquidaciones solo pueden consultarse.</div>{% endif %}
+    {% for c in con_actividad %}
+    <div class="liquidacion">
+      <div class="liquidacion__cabecera">
+        <strong>{{ c.contraparte }}</strong>
+        {% if c.liquidacion %}
+          <span class="estado-liquidacion estado-liquidacion--{{ c.liquidacion.estado }}">{{ c.liquidacion.get_estado_display }}</span>
+        {% elif c.calculo.cobros %}
+          <span class="estado-liquidacion estado-liquidacion--pendiente_recalculo">Pendiente de liquidar</span>
+        {% endif %}
+      </div>
+      <dl class="liquidacion__cifras">
+        <div><dt>{% if c.liquidacion %}Base liquidada{% else %}Base calculada{% endif %}</dt><dd>USD {% if c.liquidacion %}{{ c.liquidacion.base|floatformat:"2g" }}{% else %}{{ c.calculo.base|floatformat:"2g" }}{% endif %}</dd></div>
+        <div><dt>Porcentaje aplicado</dt><dd>{% if c.liquidacion %}{{ c.liquidacion.porcentaje|floatformat:"-2" }} %{% elif c.calculo.porcentaje %}{{ c.calculo.porcentaje|floatformat:"-2" }} %{% else %}—{% endif %}</dd></div>
+        <div><dt>Importe de comisión</dt><dd class="datos-ficha__acento">{% if c.liquidacion %}USD {{ c.liquidacion.comision|floatformat:"2g" }}{% elif c.calculo.comision is not None %}USD {{ c.calculo.comision|floatformat:"2g" }}{% else %}—{% endif %}</dd></div>
+      </dl>
+      {% if puede_gestionar %}
+      <div class="text-end">
+        {% if not c.porcentaje_comision %}
+          <span class="small text-secondary me-2">Configura el porcentaje para calcular.</span>
+        {% elif not c.liquidacion or c.liquidacion.estado == "pendiente_recalculo" %}
+          <a href="?propiedad={{ propiedad.codigo }}&mes={{ mes|date:'Y-m' }}&calcular={{ c.pk }}" class="btn btn-primary btn-doma btn-sm">{% if c.liquidacion %}Recalcular comisión{% else %}Calcular comisión{% endif %}</a>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+    {% empty %}
+    <p class="vacio-corto mb-0">Sin cobros de alquiler de contratos con administrador externo en {{ mes_texto }}: la comisión del mes es cero.</p>
+    {% endfor %}
+  </section>
+</article>
+
+{% if contrato_editado %}{% include "finanzas/_ventana_porcentaje.html" with c=contrato_editado %}{% endif %}
+{% if contrato_calculado %}{% include "finanzas/_ventana_liquidar.html" with c=contrato_calculado %}{% endif %}
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+  (function () {
+    const selector = document.querySelector("[data-selector-periodo]");
+    if (selector) { selector.querySelectorAll("select, input").forEach(function (c) { c.addEventListener("change", function () { selector.submit(); }); }); }
+    const ventana = document.querySelector(".modal[data-abrir]");
+    if (ventana) {
+      bootstrap.Modal.getOrCreateInstance(ventana).show();
+      ventana.addEventListener("hidden.bs.modal", function () {
+        location.href = "?propiedad={{ propiedad.codigo }}&mes={{ mes|date:'Y-m' }}";
+      });
+    }
+  })();
+</script>
+{% endblock %}
