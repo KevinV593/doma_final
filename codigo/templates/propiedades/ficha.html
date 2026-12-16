@@ -18,8 +18,12 @@
     {% endif %}
     {% if titular %}<span class="chip-borde chip-borde--suave">Titular: {{ titular.propietario.get_full_name }}</span>{% endif %}
   </div>
-  {% if activa %}
   <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'inventario:ver' p.codigo %}" class="btn btn-doma-secundario">
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="btn-doma__icono"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9M10 13h4"/></svg>
+      Inventario
+    </a>
+  {% if activa %}
     {% if puede_cambiar_titular %}
     <button type="button" class="btn btn-doma-secundario" data-bs-toggle="modal" data-bs-target="#ventana-titular">
       <svg viewBox="0 0 24 24" aria-hidden="true" class="btn-doma__icono"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 8h5M19 5l3 3-3 3"/></svg>
@@ -41,8 +45,8 @@
       Dar de baja
     </button>
     {% endif %}
-  </div>
   {% endif %}
+  </div>
 </div>
 
 {% if not activa %}
@@ -133,7 +137,7 @@
           <div><dt>Titular registrado</dt><dd>{{ titular.propietario.get_full_name }}</dd></div>
         </dl>
         <div class="d-grid gap-2 mt-4">
-          <button type="button" class="btn btn-primary btn-doma justify-content-center" disabled title="El inventario llega en un siguiente paso">Registrar inventario</button>
+          <a href="{% url 'inventario:ver' p.codigo %}" class="btn btn-primary btn-doma justify-content-center">Registrar inventario</a>
           <button type="button" class="btn btn-doma-secundario justify-content-center" data-bs-dismiss="modal">Ver ficha de la propiedad</button>
         </div>
       </div>
