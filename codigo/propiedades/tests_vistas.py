@@ -117,7 +117,7 @@ class FichaPropiedadTests(PruebaBase):
         self.client.force_login(self.admin)
         r = self.client.get(url)
         self.assertContains(r, dep.codigo)
-        self.assertContains(r, "Titular vigente")
+        self.assertContains(r, "Titular actual")
         self.client.force_login(self.duenio)
         self.assertEqual(self.client.get(url).status_code, 200)
         self.client.force_login(otro)

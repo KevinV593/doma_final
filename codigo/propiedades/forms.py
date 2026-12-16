@@ -80,3 +80,15 @@ class PropiedadForm(forms.ModelForm):
     @property
     def titular(self):
         return self.cleaned_data["titular"] if "titular" in self.fields else self.usuario
+
+
+class EditarPropiedadForm(PropiedadForm):
+    """Edición (RF-11): mismas validaciones del alta. El tipo queda fijo después del alta (D-17)."""
+
+    class Meta(PropiedadForm.Meta):
+        fields = ["direccion", "es_unidad", "identificador_unidad", "superficie_m2", "valor_adquisicion", "anio_adquisicion"]
+
+    def __init__(self, *args, usuario, **kwargs):
+        super().__init__(*args, usuario=usuario, **kwargs)
+        del self.fields["tipo"]
+        self.fields.pop("titular", None)

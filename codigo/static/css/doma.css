@@ -220,3 +220,47 @@ a.app__enlace:hover { background: var(--doma-fondo-lateral); color: var(--doma-m
 .confirmacion__datos dt { color: var(--doma-texto-suave); font-weight: 500; font-size: .875rem; }
 .confirmacion__datos dd { margin-bottom: .6rem; }
 @media (min-width: 768px) { .casilla--junto-a-campo { margin-top: 1.9rem; min-height: 2.4rem; } }
+
+/* Avisos */
+.aviso { border-radius: .75rem; font-size: .875rem; padding: .75rem 3rem .75rem 1rem; margin-bottom: 1.25rem; border: 1px solid var(--doma-borde); background: #fff; }
+.aviso--success { background: #eef8f0; border-color: #b9e0c2; color: #1e5b2c; }
+.aviso--error { background: var(--doma-error-fondo); border-color: var(--doma-error-borde); color: var(--doma-error); }
+.aviso--baja { background: #fff; border-style: dashed; color: var(--doma-texto-medio); padding-right: 1rem; }
+.enlace-suave { color: var(--doma-texto-medio); }
+
+/* Ficha de la propiedad (maqueta ADMIN · PANT-03 · 1) */
+.enlace-volver { display: inline-flex; align-items: center; gap: .375rem; font-size: .875rem; color: var(--doma-acento); text-decoration: none; margin-bottom: .5rem; }
+.enlace-volver svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.enlace-volver:hover { color: var(--doma-morado); text-decoration: underline; }
+.ficha-cabecera { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+.ficha-cabecera__titulo { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.ficha-cabecera .pagina__titulo { font-size: 1.75rem; }
+.chip-borde--suave { font-weight: 500; background: var(--doma-fondo-lateral); border-color: var(--doma-borde); }
+.estado-pill--baja { background: #3b3742; color: #fff; }
+.pestanas { display: flex; gap: 1.5rem; border-bottom: 1px solid var(--doma-borde); margin-bottom: 1.5rem; }
+.pestanas__item { display: inline-flex; align-items: center; gap: .5rem; background: none; border: 0; border-bottom: 2px solid transparent; padding: .5rem 0 .75rem; font-size: .9375rem; font-weight: 500; color: var(--doma-texto-medio); margin-bottom: -1px; }
+.pestanas__item svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pestanas__item.active { color: var(--doma-morado); border-bottom-color: var(--doma-morado); font-weight: 600; }
+.pestanas__item:hover { color: var(--doma-morado); }
+.panel { background: #fff; border: 1px solid var(--doma-borde); border-radius: 1rem; padding: 1.75rem 1.75rem; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+.panel__cabecera { padding: 1.5rem 1.75rem 1rem; }
+.panel__titulo { font-size: 1.125rem; font-weight: 600; margin: 0; }
+.panel__subtitulo { font-size: .875rem; color: var(--doma-texto-medio); margin: .25rem 0 0; }
+.datos-ficha { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1.5rem 2rem; margin: 0; }
+.datos-ficha dt { font-size: .8125rem; font-weight: 400; color: var(--doma-texto-medio); margin-bottom: .25rem; }
+.datos-ficha dd { font-size: .9375rem; margin: 0; }
+.datos-ficha__destacado { font-size: 1.0625rem !important; font-weight: 600; }
+.datos-ficha__acento { color: var(--doma-acento); }
+.tabla-doma thead th { background: #f8f6fb; color: var(--doma-texto-medio); font-weight: 500; font-size: .8125rem; padding: .8rem 1.75rem; border-bottom: 1px solid var(--doma-borde); border-top: 1px solid var(--doma-borde); }
+.tabla-doma tbody td { padding: 1rem 1.75rem; font-size: .9rem; border-color: #f0edf4; }
+.tabla-doma tbody tr:last-child td { border-bottom: 0; }
+.campo__fijo { border: 1px solid var(--doma-borde); background: var(--doma-fondo-lateral); border-radius: .625rem; font-size: .875rem; padding: .5625rem .9375rem; color: var(--doma-texto-medio); }
+.btn-doma-peligro { border-radius: .625rem; font-size: .875rem; font-weight: 600; padding: .5rem 1.25rem; display: inline-flex; align-items: center; gap: .5rem; background: #fff; border: 1px solid var(--doma-error-borde); color: var(--doma-error); }
+.btn-doma-peligro:hover { background: var(--doma-error-fondo); border-color: var(--doma-error); color: var(--doma-error); }
+.btn-doma-peligro-lleno { background: var(--doma-error); border: 1px solid var(--doma-error); color: #fff; }
+.btn-doma-peligro-lleno:hover { background: #93000a; border-color: #93000a; color: #fff; }
+.btn-doma-peligro-lleno:disabled { background: #d9a7a4; border-color: #d9a7a4; color: #fff; }
+.ventana__icono--peligro { background: var(--doma-error-fondo); }
+.ventana__icono--peligro svg { stroke: var(--doma-error); }
+.ventana__icono--grande { width: 3.5rem; height: 3.5rem; border-radius: 1rem; }
+.ventana__icono--grande svg { width: 1.75rem; height: 1.75rem; }

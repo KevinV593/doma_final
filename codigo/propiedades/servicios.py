@@ -4,7 +4,7 @@ from django.utils import timezone
 
 from inventario.models import Inventario
 
-from .models import Titularidad
+from .models import EstadoPropiedad, Titularidad
 
 
 @transaction.atomic
@@ -23,3 +23,17 @@ def registrar_propiedad(propiedad, titular, registrado_por):
     )
     Inventario.objects.create(propiedad=propiedad)
     return propiedad
+
+
+@transaction.atomic
+def eliminar_propiedad(propiedad):
+    """Borra una propiedad registrada por error junto con su titularidad inicial e inventario vacío (RF-12)."""
+    propiedad.delete()
+
+
+def dar_de_baja(propiedad, usuario):
+    """La propiedad deja de estar activa y se conserva su historial (RF-13)."""
+    propiedad.estado = EstadoPropiedad.BAJA
+    propiedad.fecha_baja = timezone.now()
+    propiedad.baja_por = usuario
+    propiedad.save(update_fields=["estado", "fecha_baja", "baja_por"])

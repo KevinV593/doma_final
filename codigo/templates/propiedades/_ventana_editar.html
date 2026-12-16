@@ -1,0 +1,52 @@
+{% comment %}Ventana «Editar propiedad» (RF-11), con el mismo estilo de «Nueva propiedad». El tipo queda fijo (D-17).{% endcomment %}
+<div class="modal fade ventana" id="ventana-editar" tabindex="-1" aria-labelledby="ventana-editar-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable ventana__dialogo--ancha">
+    <form method="post" action="{% url 'propiedades:editar' propiedad.codigo %}" class="modal-content ventana__contenido" novalidate>
+      {% csrf_token %}
+      <div class="ventana__cabecera">
+        <div class="d-flex align-items-center gap-3">
+          <span class="ventana__icono" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg></span>
+          <div>
+            <h2 class="ventana__titulo" id="ventana-editar-titulo">Editar propiedad</h2>
+            <p class="ventana__subtitulo">{{ propiedad.codigo }} · se aplican las mismas validaciones del registro.</p>
+          </div>
+        </div>
+        <button type="button" class="ventana__cerrar" data-bs-dismiss="modal" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body ventana__cuerpo">
+        {% if form.non_field_errors %}{% include "usuarios/_alerta_error.html" with texto=form.non_field_errors.0 %}{% endif %}
+        <section class="ventana__seccion">
+          <h3 class="ventana__seccion-titulo">1. Datos de la propiedad</h3>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="campo">
+                <span class="campo__etiqueta">Tipo de propiedad</span>
+                <div class="campo__fijo">{{ propiedad.get_tipo_display }}</div>
+                <div class="campo__ayuda">El tipo no cambia después del registro porque define el código.</div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="casilla casilla--junto-a-campo">
+                <input type="checkbox" name="es_unidad" {% if form.es_unidad.value %}checked{% endif %} data-es-unidad>
+                <span>Es una unidad dentro de un edificio o conjunto</span>
+              </label>
+            </div>
+            <div class="col-12" data-identificador {% if not form.es_unidad.value %}hidden{% endif %}>
+              {% include "propiedades/_campo.html" with campo=form.identificador_unidad obligatorio=True marcador="Torre B · Depto. 2, 4B o Local 3" %}
+            </div>
+            <div class="col-12">{% include "propiedades/_campo.html" with campo=form.direccion obligatorio=True %}</div>
+            <div class="col-md-4">{% include "propiedades/_campo.html" with campo=form.superficie_m2 obligatorio=True tipo="number" decimal=True sufijo="m²" %}</div>
+            <div class="col-md-4">{% include "propiedades/_campo.html" with campo=form.valor_adquisicion obligatorio=True tipo="number" decimal=True prefijo="USD" %}</div>
+            <div class="col-md-4">{% include "propiedades/_campo.html" with campo=form.anio_adquisicion obligatorio=True tipo="number" %}</div>
+          </div>
+        </section>
+      </div>
+      <div class="ventana__pie">
+        <button type="button" class="btn btn-doma-secundario" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-primary btn-doma">Guardar cambios</button>
+      </div>
+    </form>
+  </div>
+</div>
