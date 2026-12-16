@@ -1,0 +1,42 @@
+{# Detalle de una incidencia (RF-45) #}
+<div class="modal fade ventana" id="ventana-detalle" tabindex="-1" aria-labelledby="ventana-detalle-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable ventana__dialogo--media">
+    <div class="modal-content ventana__contenido">
+      <div class="ventana__cabecera">
+        <div class="d-flex align-items-center gap-3">
+          <span class="ventana__icono" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20zM12 10v4M12 17h.01"/></svg></span>
+          <div>
+            <h2 class="ventana__titulo" id="ventana-detalle-titulo">Incidencia del {{ i.fecha_ocurrencia|date:"d/m/Y" }}</h2>
+            <p class="ventana__subtitulo">Registrada por {{ i.registrado_por.get_full_name }} el {{ i.registrado_en|date:"d/m/Y" }}</p>
+          </div>
+        </div>
+        <button type="button" class="ventana__cerrar" data-bs-dismiss="modal" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="modal-body ventana__cuerpo">
+        {% if i.estado == "anulada" %}
+        <div class="aviso aviso--baja mb-0" role="note"><strong>Anulada</strong> por {{ i.anulada_por.get_full_name }} el {{ i.anulada_en|date:"d/m/Y" }}. Motivo: {{ i.motivo_anulacion }}</div>
+        {% elif not detalle_modificable and gestionable %}
+        <div class="aviso aviso--info mb-0" role="note">Registrada con una titularidad anterior: solo puede consultarse.</div>
+        {% endif %}
+        <p class="descripcion-incidencia mb-0">{{ i.descripcion|linebreaksbr }}</p>
+        <dl class="descripciones">
+          <div><dt>Afectado</dt><dd>{% if i.bien %}{{ i.bien.nombre }}<small>{% if i.bien.zona %}{{ i.bien.zona.nombre }}{% else %}Sin zona{% endif %}{% if i.bien.retirado_en %} · retirado del inventario{% endif %}</small>{% else %}Inmueble{% endif %}</dd></div>
+          <div><dt>Estado</dt><dd><span class="estado-incidencia estado-incidencia--{{ i.estado }}">{{ i.get_estado_display }}</span></dd></div>
+          <div><dt>Responsable</dt><dd>{{ i.responsable|default:"Sin registrar" }}</dd></div>
+          <div><dt>Monto del daño</dt><dd>{% if i.monto_danio is not None %}USD {{ i.monto_danio|floatformat:"2g" }}{% else %}Por definir{% endif %}</dd></div>
+          <div><dt>Factura</dt><dd>{% if i.factura %}<a href="{% url 'incidencias:factura' propiedad.codigo i.pk %}" class="enlace-suave"><span class="archivo-pdf" aria-hidden="true">PDF</span> Descargar factura</a>{% else %}Sin factura{% endif %}</dd></div>
+          <div><dt>Contrato en esa fecha</dt><dd>{% if i.version_contrato %}{% with v=i.version_contrato %}{{ v.contrato.contraparte }}<small>Versión {{ v.numero }} · desde {{ v.fecha_efectiva|date:"d/m/Y" }} · {{ v.get_entrega_display }}</small><a href="{% url 'contratos:pdf' propiedad.codigo v.contrato_id v.numero %}" class="enlace-suave small"><span class="archivo-pdf" aria-hidden="true">PDF</span> {{ v.documento_nombre|truncatechars:28 }}</a>{% endwith %}{% else %}Sin contrato vigente{% endif %}</dd></div>
+        </dl>
+      </div>
+      {% if detalle_modificable %}
+      <div class="ventana__pie">
+        <a href="?anular={{ i.pk }}" class="btn btn-doma-peligro">Anular</a>
+        <a href="?editar={{ i.pk }}" class="btn btn-primary btn-doma">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="btn-doma__icono"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>
+          Editar
+        </a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>

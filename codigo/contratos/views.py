@@ -8,6 +8,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from comun.archivos import adjunto_del_formulario, descartar_adjunto_pendiente, obtener_adjunto_pendiente
 from inventario.models import EstadoInventario
 from propiedades.consultas import propiedades_consultables
 from propiedades.models import EstadoPropiedad
@@ -18,10 +19,7 @@ from .models import AdministradorExterno, Contrato, Entrega, Inquilino, Modalida
 from .servicios import (
     EstadoContrato,
     bienes_actuales,
-    descartar_adjunto_pendiente,
     estado_contrato,
-    guardar_adjunto_pendiente,
-    obtener_adjunto_pendiente,
     registrar_contrato,
     registrar_version,
     terminar_contrato,
@@ -87,17 +85,6 @@ def _volver(propiedad):
     return redirect("contratos:listado", codigo=propiedad.codigo)
 
 
-def _adjunto(request, form):
-    """Guarda el PDF recién validado para no pedirlo otra vez, o recupera el que ya estaba en espera."""
-    archivo = form.cleaned_data.get("documento") if hasattr(form, "cleaned_data") else None
-    if archivo:
-        anterior = form.adjunto
-        form.adjunto = guardar_adjunto_pendiente(request, archivo)
-        if anterior:
-            descartar_adjunto_pendiente(request, anterior)
-    return form.adjunto
-
-
 @login_required
 def listado(request, codigo):
     """Contratos de la propiedad con sus versiones (RF-39). ?nuevo=1 abre el registro; ?version=<id>, la renovación."""
@@ -122,7 +109,7 @@ def registrar(request, codigo):
     adjunto = obtener_adjunto_pendiente(request, request.POST.get("documento_token"))
     form = ContratoForm(request.POST, request.FILES, propiedad=propiedad, adjunto=adjunto)
     valido = form.is_valid()
-    adjunto = _adjunto(request, form)
+    adjunto = adjunto_del_formulario(request, form, "documento")
     if not valido:
         return _pagina(request, propiedad, form_contrato=form, adjunto_contrato=adjunto, ventana="contrato")
     datos = form.cleaned_data
@@ -161,7 +148,7 @@ def nueva_version(request, codigo, contrato_id):
     adjunto = obtener_adjunto_pendiente(request, request.POST.get("documento_token"))
     form = VersionForm(request.POST, request.FILES, contrato=contrato, adjunto=adjunto)
     valido = form.is_valid()
-    adjunto = _adjunto(request, form)
+    adjunto = adjunto_del_formulario(request, form, "documento")
     contexto = {"form_version": form, "contrato_editado": contrato, "adjunto_version": adjunto}
     if not valido:
         return _pagina(request, propiedad, ventana="version", **contexto)

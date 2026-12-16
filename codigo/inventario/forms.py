@@ -1,9 +1,13 @@
 from decimal import Decimal
 
 from django import forms
+from django.db.models import Q
 from django.db.models.functions import Lower
+from django.utils import timezone
 
-from .models import Bien, EstadoConservacion, Zona
+from comun.archivos import validar_pdf
+
+from .models import Afecta, Bien, EstadoConservacion, Incidencia, Zona
 
 
 class ZonaForm(forms.ModelForm):
@@ -94,3 +98,88 @@ class BienForm(forms.ModelForm):
         self.instance.inventario = self.inventario
         self.instance.atributos = dict(self.atributos)
         return super().save(commit)
+
+
+class IncidenciaForm(forms.ModelForm):
+    """Registro (RF-41 a RF-43) y edición (RF-46) de una incidencia. La factura PDF es opcional."""
+
+    factura_archivo = forms.FileField(label="Factura en PDF", required=False)
+    factura_token = forms.CharField(required=False, widget=forms.HiddenInput)
+    monto_danio = forms.DecimalField(
+        label="Monto del daño", required=False, max_digits=14, decimal_places=2, min_value=0,
+        error_messages={"invalid": "Ingresa un monto válido.", "min_value": "El monto no puede ser negativo.",
+                        "max_decimal_places": "Usa como máximo dos decimales."},
+    )
+
+    class Meta:
+        model = Incidencia
+        fields = ["fecha_ocurrencia", "descripcion", "afecta", "bien", "responsable", "monto_danio"]
+        labels = {
+            "fecha_ocurrencia": "Fecha en que ocurrió",
+            "descripcion": "Descripción",
+            "afecta": "Afectó a",
+            "bien": "Bien afectado",
+            "responsable": "Responsable",
+        }
+        error_messages = {
+            "fecha_ocurrencia": {"required": "Indica la fecha en que ocurrió.", "invalid": "Fecha no válida."},
+            "descripcion": {"required": "Describe lo que ocurrió."},
+            "afecta": {"required": "Indica si afectó al inmueble o a un bien."},
+        }
+
+    def __init__(self, *args, propiedad, adjunto=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.propiedad = propiedad
+        self.adjunto = adjunto
+        self.instance.propiedad = propiedad
+        bienes = Bien.objects.filter(inventario__propiedad=propiedad)
+        # Bienes actuales del inventario y, al editar, el bien ya vinculado aunque se haya retirado (RF-42, RF-46).
+        filtro = Q(retirado_en__isnull=True)
+        if self.instance.bien_id:
+            filtro |= Q(pk=self.instance.bien_id)
+        self.fields["bien"].queryset = bienes.filter(filtro).select_related("zona").order_by("nombre")
+        self.fields["bien"].required = False
+        self.fields["bien"].empty_label = "Selecciona el bien"
+        self.fields["bien"].label_from_instance = lambda b: (
+            f"{b.nombre}{f' · {b.zona.nombre}' if b.zona_id else ''}{' (retirado)' if b.retirado_en else ''}"
+        )
+        self.fields["afecta"].widget = forms.RadioSelect(choices=Afecta.choices)
+
+    def clean_fecha_ocurrencia(self):
+        fecha = self.cleaned_data["fecha_ocurrencia"]
+        if fecha > timezone.localdate():
+            raise forms.ValidationError("La fecha de la incidencia no puede ser futura.")
+        return fecha
+
+    def clean_descripcion(self):
+        return self.cleaned_data["descripcion"].strip()
+
+    def clean_responsable(self):
+        return " ".join(self.cleaned_data["responsable"].split())
+
+    def clean_factura_archivo(self):
+        archivo = self.cleaned_data.get("factura_archivo")
+        return validar_pdf(archivo) if archivo else None
+
+    def clean(self):
+        datos = super().clean()
+        if datos.get("afecta") == Afecta.BIEN and not datos.get("bien") and "bien" not in self.errors:
+            self.add_error("bien", "Selecciona el bien afectado.")
+        if datos.get("afecta") == Afecta.INMUEBLE:
+            datos["bien"] = None
+        return datos
+
+    def save(self, commit=True):
+        self.instance.propiedad = self.propiedad
+        self.instance.bien = self.cleaned_data.get("bien")
+        return super().save(commit)
+
+
+class AnularIncidenciaForm(forms.Form):
+    motivo = forms.CharField(
+        label="Motivo de la anulación", max_length=500, widget=forms.Textarea(attrs={"rows": 3}),
+        error_messages={"required": "Escribe el motivo de la anulación."},
+    )
+
+    def clean_motivo(self):
+        return self.cleaned_data["motivo"].strip()

@@ -1,0 +1,34 @@
+{# Anular incidencia (RF-47): propiedad, fecha y descripción antes de confirmar, con motivo obligatorio #}
+<div class="modal fade ventana" id="ventana-anular" tabindex="-1" aria-labelledby="ventana-anular-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered ventana__dialogo--media">
+    <form method="post" action="{% url 'incidencias:anular' propiedad.codigo i.pk %}" class="modal-content ventana__contenido" novalidate>
+      {% csrf_token %}
+      <div class="ventana__cabecera">
+        <div class="d-flex align-items-center gap-3">
+          <span class="ventana__icono ventana__icono--peligro" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg></span>
+          <div>
+            <h2 class="ventana__titulo" id="ventana-anular-titulo">Anular incidencia</h2>
+            <p class="ventana__subtitulo">Se marcará como «Anulada» y se conservarán sus datos y documentos.</p>
+          </div>
+        </div>
+        <button type="button" class="ventana__cerrar" data-bs-dismiss="modal" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="modal-body ventana__cuerpo">
+        <dl class="descripciones">
+          <div><dt>Propiedad</dt><dd>{{ propiedad.codigo }}<small>{{ propiedad.direccion }}</small></dd></div>
+          <div><dt>Fecha</dt><dd>{{ i.fecha_ocurrencia|date:"d/m/Y" }}</dd></div>
+          <div class="descripciones__ancha"><dt>Descripción</dt><dd class="fw-normal">{{ i.descripcion }}</dd></div>
+        </dl>
+        <div class="campo">
+          <label for="id_motivo" class="campo__etiqueta">Motivo de la anulación <span class="campo__obligatorio">*</span></label>
+          <textarea name="motivo" id="id_motivo" rows="3" maxlength="500" class="form-control campo__control{% if form_anular.motivo.errors %} is-invalid{% endif %}" placeholder="Ej. Registrada por error o duplicada">{{ form_anular.motivo.value|default_if_none:'' }}</textarea>
+          {% for error in form_anular.motivo.errors %}<div class="campo-error">{{ error }}</div>{% endfor %}
+        </div>
+      </div>
+      <div class="ventana__pie">
+        <a href="?ver={{ i.pk }}" class="btn btn-doma-secundario">Volver</a>
+        <button type="submit" class="btn btn-doma-peligro-lleno">Anular incidencia</button>
+      </div>
+    </form>
+  </div>
+</div>

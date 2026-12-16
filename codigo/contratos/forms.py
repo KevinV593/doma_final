@@ -1,10 +1,11 @@
 from django import forms
 from django.db.models import Max
 
+from comun.archivos import validar_pdf
+
 from .models import Entrega, Modalidad, TipoContraparte
 from .servicios import (
     MENSAJE_SUPERPOSICION,
-    TAMANIO_MAXIMO_PDF,
     bienes_actuales,
     contratos_superpuestos,
     sumar_meses,
@@ -35,15 +36,7 @@ class _FormularioConPdf(forms.Form):
         archivo = self.cleaned_data.get("documento")
         if not archivo:
             return None
-        if not archivo.name.lower().endswith(".pdf"):
-            raise forms.ValidationError("El archivo debe estar en formato PDF (.pdf).")
-        if archivo.size > TAMANIO_MAXIMO_PDF:
-            raise forms.ValidationError("El PDF supera el tamaño máximo permitido de 10 MB.")
-        archivo.seek(0)
-        if not archivo.read(5).startswith(b"%PDF-"):
-            raise forms.ValidationError("El archivo no es un PDF válido.")
-        archivo.seek(0)
-        return archivo
+        return validar_pdf(archivo)
 
     def clean(self):
         datos = super().clean()
