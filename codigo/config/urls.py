@@ -7,5 +7,6 @@ from usuarios.views import inicio
 urlpatterns = [
     path("", inicio, name="inicio"),
     path("", include("usuarios.urls")),
+    path("propiedades/", include("propiedades.urls")),
     path("admin/", admin.site.urls),
 ]

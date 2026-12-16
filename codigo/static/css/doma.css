@@ -68,3 +68,83 @@
   border-radius: .5rem;
 }
 .acceso .form-control.is-invalid { background-image: none; padding-right: 1rem; }
+
+/* Estructura de las pantallas internas: cabecera, menú lateral y contenido */
+.app { min-height: 100vh; display: flex; flex-direction: column; background: #fff; }
+.app__cabecera { height: 5rem; border-bottom: 1px solid #ece8f1; background: #fff; position: sticky; top: 0; z-index: 1030; }
+.app__logo { height: 2.25rem; width: auto; }
+.app__avatar {
+  width: 3rem; height: 3rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--doma-fondo-lateral); border: 1px solid #ddd6e8; color: var(--doma-morado); font-weight: 600;
+}
+.app__usuario { font-weight: 500; line-height: 1.2; }
+.app__rol { color: var(--doma-texto-suave); font-size: .875rem; }
+.app__cuerpo { flex: 1; display: flex; }
+.app__lateral { width: 17rem; flex-shrink: 0; border-right: 1px solid #ece8f1; background: #fff; padding-top: 1.25rem; }
+.app__menu { display: flex; flex-direction: column; gap: .25rem; width: 100%; }
+.app__enlace {
+  display: flex; align-items: center; gap: 1rem; padding: .85rem 2rem; color: var(--doma-texto);
+  font-weight: 500; text-decoration: none; border-left: 4px solid transparent;
+}
+.app__enlace svg { width: 1.35rem; height: 1.35rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+a.app__enlace:hover { background: var(--doma-fondo-lateral); color: var(--doma-morado); }
+.app__enlace.activo { background: var(--doma-morado-claro); color: var(--doma-morado); border-left-color: var(--doma-morado); font-weight: 600; }
+.app__enlace.deshabilitado { color: #a8a3ae; cursor: not-allowed; }
+.app__contenido { flex: 1; min-width: 0; background: var(--doma-fondo-lateral); padding: 2.5rem 1rem; }
+@media (min-width: 992px) { .app__contenido { padding: 2.75rem 2.5rem; } }
+
+.pagina__titulo { font-weight: 700; font-size: 2.25rem; letter-spacing: -.01em; margin-bottom: .25rem; }
+.pagina__subtitulo { color: var(--doma-texto-suave); }
+.pagina__accion { padding: .7rem 1.6rem; border-radius: .6rem; }
+
+/* Barra de búsqueda y filtros */
+.barra-filtros {
+  display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; background: #fff;
+  border: 1px solid #ece8f1; border-radius: .75rem; padding: .85rem; margin-bottom: 1.25rem;
+}
+.barra-filtros .form-select { width: auto; min-width: 11rem; }
+.barra-filtros__buscar { position: relative; flex: 1 1 18rem; max-width: 26rem; }
+.barra-filtros__buscar svg { position: absolute; left: .8rem; top: 50%; transform: translateY(-50%); width: 1.1rem; height: 1.1rem; fill: none; stroke: var(--doma-texto-suave); stroke-width: 2; stroke-linecap: round; }
+.barra-filtros__buscar .form-control { padding-left: 2.4rem; }
+.form-select:focus { border-color: var(--doma-morado); box-shadow: 0 0 0 .2rem rgba(75, 0, 130, .15); }
+.selector-vista { display: inline-flex; border: 1px solid #ddd6e8; border-radius: .6rem; padding: .2rem; background: var(--doma-fondo-lateral); }
+.selector-vista a { display: inline-flex; align-items: center; gap: .4rem; padding: .4rem .8rem; border-radius: .45rem; color: var(--doma-texto); text-decoration: none; font-weight: 500; font-size: .925rem; }
+.selector-vista a svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.selector-vista a.activo { background: var(--doma-morado); color: #fff; }
+
+.chips-estado { display: flex; flex-wrap: wrap; gap: .6rem; }
+.chip { padding: .55rem 1.3rem; border-radius: 999px; border: 1px solid #ddd6e8; background: #fff; color: var(--doma-texto); text-decoration: none; font-weight: 500; }
+.chip:hover { border-color: var(--doma-morado); color: var(--doma-morado); }
+.chip.activo { background: var(--doma-morado); border-color: var(--doma-morado); color: #fff; }
+
+/* Estado de ocupación: modalidad del contrato vigente o Libre */
+.estado-pill { display: inline-block; padding: .15rem .65rem; border-radius: 999px; font-size: .8rem; font-weight: 500; line-height: 1.5; }
+.estado-pill--renta_fija { background: var(--doma-morado); color: #fff; }
+.estado-pill--renta_temporal { background: #6a3d9a; color: #fff; }
+.estado-pill--anticresis { background: #3a0066; color: #fff; }
+.estado-pill--libre { background: var(--doma-morado-claro); color: var(--doma-morado); }
+.tabla-propiedades .estado-pill { background: var(--doma-morado-claro); color: var(--doma-morado); }
+.tabla-propiedades .estado-pill--libre { background: #f1eff4; color: var(--doma-texto-suave); }
+
+/* Tabla */
+.tabla-propiedades { background: #fff; border: 1px solid #ece8f1; border-radius: .75rem; overflow: hidden; }
+.tabla-propiedades thead th { background: #f8f6fb; color: var(--doma-texto-suave); font-weight: 500; font-size: .9rem; padding: 1rem 1.25rem; border-bottom: 1px solid #ece8f1; }
+.tabla-propiedades tbody td { padding: .9rem 1.25rem; border-color: #f0edf4; }
+.tabla-propiedades tbody tr:last-child td { border-bottom: 0; }
+.enlace-detalle { color: var(--doma-morado); font-weight: 600; text-decoration: none; }
+.enlace-detalle:hover { color: var(--doma-morado-hover); text-decoration: underline; }
+
+/* Tarjetas */
+.tarjeta-propiedad { background: #fff; border: 1px solid #ece8f1; border-radius: .9rem; padding: 1.75rem 1.75rem 1.25rem; display: flex; flex-direction: column; justify-content: space-between; }
+.tarjeta-propiedad__imagen { width: 4.75rem; height: 4.75rem; border-radius: .75rem; border: 1px solid #ece8f1; object-fit: cover; flex-shrink: 0; }
+.tarjeta-propiedad__titulo { font-size: 1.2rem; font-weight: 600; margin: .45rem 0 .3rem; }
+.tarjeta-propiedad__dato { color: var(--doma-texto-suave); margin-bottom: .15rem; }
+.tarjeta-propiedad__pie { border-top: 1px solid #ece8f1; margin-top: 1.5rem; padding-top: 1rem; text-align: right; }
+.min-w-0 { min-width: 0; }
+.ficha { max-width: 48rem; }
+.ficha__datos dt { color: var(--doma-texto-suave); font-weight: 500; }
+.ficha__datos dd { margin-bottom: .75rem; }
+
+.vacio { background: #fff; border: 1px dashed #ddd6e8; border-radius: .9rem; padding: 3rem 1rem; }
+.vacio__imagen { width: 5rem; border-radius: .75rem; opacity: .85; }
+.pagination { --bs-pagination-color: var(--doma-morado); --bs-pagination-focus-box-shadow: 0 0 0 .2rem rgba(75, 0, 130, .15); }

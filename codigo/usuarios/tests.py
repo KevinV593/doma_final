@@ -49,7 +49,7 @@ class AccesoTests(PruebaBase):
     def test_ingresa_con_cedula(self):
         r = self.client.post(reverse("usuarios:iniciar_sesion"),
                              {"username": self.duenio.cedula, "password": "clave-de-prueba-123"})
-        self.assertRedirects(r, reverse("inicio"))
+        self.assertRedirects(r, reverse("inicio"), fetch_redirect_response=False)
 
     def test_datos_incorrectos(self):
         r = self.client.post(reverse("usuarios:iniciar_sesion"), {"username": self.duenio.cedula, "password": "mal"})
@@ -75,7 +75,7 @@ class AccesoTests(PruebaBase):
         nuevo.save()
         r = self.client.post(reverse("usuarios:iniciar_sesion"),
                              {"username": "1712345678", "password": "UnaClaveSegura-2026"})
-        self.assertRedirects(r, reverse("inicio"))
+        self.assertRedirects(r, reverse("inicio"), fetch_redirect_response=False)
 
     def test_registro_rechaza_cedula_invalida(self):
         r = self.client.post(reverse("usuarios:registrar"), {

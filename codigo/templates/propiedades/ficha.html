@@ -1,0 +1,24 @@
+{% extends "comun/app_base.html" %}
+{% load static %}
+{% block titulo %}{{ propiedad.codigo }}{% endblock %}
+{% block pagina %}
+<a href="{% url 'propiedades:listado' %}?{{ request.GET.urlencode }}" class="enlace-detalle d-inline-block mb-3"><span aria-hidden="true">←</span> Volver al listado</a>
+<div class="tarjeta-propiedad ficha">
+  <div class="d-flex flex-wrap gap-4 align-items-center mb-4">
+    <img src="{% static 'img/miniatura_propiedad.png' %}" alt="" class="tarjeta-propiedad__imagen">
+    <div>
+      {% with p=propiedad %}{% include "propiedades/_estado.html" %}{% endwith %}
+      <h1 class="pagina__titulo mb-0">{{ propiedad.codigo }}</h1>
+      <p class="pagina__subtitulo mb-0">{{ propiedad.get_tipo_display }}</p>
+    </div>
+  </div>
+  <dl class="row mb-0 ficha__datos">
+    <dt class="col-sm-4">Dirección</dt><dd class="col-sm-8">{{ propiedad.direccion }}</dd>
+    {% if propiedad.es_unidad %}<dt class="col-sm-4">Identificador de unidad</dt><dd class="col-sm-8">{{ propiedad.identificador_unidad }}</dd>{% endif %}
+    <dt class="col-sm-4">Superficie</dt><dd class="col-sm-8">{{ propiedad.superficie_m2|floatformat:"-2" }} m²</dd>
+    <dt class="col-sm-4">Valor de adquisición</dt><dd class="col-sm-8">USD {{ propiedad.valor_adquisicion|floatformat:"2g" }}</dd>
+    <dt class="col-sm-4">Año de adquisición</dt><dd class="col-sm-8">{{ propiedad.anio_adquisicion }}</dd>
+    <dt class="col-sm-4">Titular vigente</dt><dd class="col-sm-8">{% if titular %}{{ titular.propietario.get_full_name }} <span class="text-secondary">desde {{ titular.fecha_efectiva|date:"j \d\e F \d\e Y" }}</span>{% else %}—{% endif %}</dd>
+  </dl>
+</div>
+{% endblock %}

@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.shortcuts import redirect, render
 
 from .forms import InicioSesionForm, RegistroForm
+from .models import Rol
 
 
 class IniciarSesionView(LoginView):
@@ -18,6 +19,9 @@ class CerrarSesionView(LogoutView):
 
 @login_required
 def inicio(request):
+    """Administrador y Propietario entran directo a su listado de propiedades."""
+    if request.user.rol in (Rol.ADMINISTRADOR, Rol.PROPIETARIO):
+        return redirect("propiedades:listado")
     return render(request, "inicio.html")
 
 
