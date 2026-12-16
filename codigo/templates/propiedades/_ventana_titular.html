@@ -1,0 +1,102 @@
+{% comment %}
+Cambio de titularidad (RF-14, RF-15, RF-30), con el estilo de la maqueta «Modalidad y titularidad».
+Paso 1: elegir al titular entrante. Paso 2: confirmar viendo saliente y entrante; el cambio es inmediato.
+{% endcomment %}
+<div class="modal fade ventana" id="ventana-titular" tabindex="-1" aria-labelledby="ventana-titular-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered ventana__dialogo--media">
+    <form method="post" action="{% url 'propiedades:cambiar_titular' propiedad.codigo %}" id="form-titular" class="modal-content ventana__contenido" novalidate>
+      {% csrf_token %}
+      <div class="ventana__cabecera">
+        <div class="d-flex align-items-center gap-3">
+          <span class="ventana__icono" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 8h5M19 5l3 3-3 3"/></svg></span>
+          <div>
+            <h2 class="ventana__titulo" id="ventana-titular-titulo">Cambiar titularidad</h2>
+            <p class="ventana__subtitulo">Selecciona al propietario registrado que recibe el inmueble.</p>
+          </div>
+        </div>
+        <button type="button" class="ventana__cerrar" data-bs-dismiss="modal" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body ventana__cuerpo">
+        <div class="cuadro-datos">
+          <dl class="cuadro-datos__fila border-0 m-0 p-0">
+            <div><dt>Código</dt><dd>{{ propiedad.codigo }}</dd></div>
+            <div><dt>Dirección</dt><dd>{{ propiedad.direccion }}{% if propiedad.identificador_unidad %} · {{ propiedad.identificador_unidad }}{% endif %}</dd></div>
+            <div><dt>Titular vigente</dt><dd>{{ titular.propietario.get_full_name }}</dd></div>
+          </dl>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-8">
+            <div class="campo">
+              <label for="{{ form_titular.titular.id_for_label }}" class="campo__etiqueta">{{ form_titular.titular.label }} <span class="campo__obligatorio">*</span></label>
+              <select name="titular" id="{{ form_titular.titular.id_for_label }}" class="form-select campo__control{% if form_titular.titular.errors %} is-invalid{% endif %}">
+                {% for valor, texto in form_titular.titular.field.choices %}
+                  <option value="{{ valor }}"{% if form_titular.titular.value|stringformat:"s" == valor|stringformat:"s" %} selected{% endif %}>{{ texto }}</option>
+                {% endfor %}
+              </select>
+              {% for error in form_titular.titular.errors %}<div class="campo-error">{{ error }}</div>{% endfor %}
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="campo">
+              <span class="campo__etiqueta">Fecha efectiva</span>
+              <div class="campo__fijo">{{ hoy|date:"d/m/Y" }}</div>
+            </div>
+          </div>
+        </div>
+        <p class="campo__ayuda mb-0">La fecha efectiva es el día de la confirmación y no se puede cambiar.</p>
+      </div>
+      <div class="ventana__pie">
+        <button type="button" class="btn btn-doma-secundario" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" name="paso" value="revisar" class="btn btn-primary btn-doma">Continuar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if entrante %}
+<div class="modal fade ventana" id="ventana-confirmar-titular" tabindex="-1" aria-labelledby="ventana-confirmar-titular-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered ventana__dialogo--media">
+    <div class="modal-content ventana__contenido">
+      <div class="ventana__cabecera">
+        <div class="d-flex align-items-center gap-3">
+          <span class="ventana__icono" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 10h8M8 14l2 2 4-4"/></svg></span>
+          <div>
+            <h2 class="ventana__titulo" id="ventana-confirmar-titular-titulo">Confirmar cambio de titularidad</h2>
+            <p class="ventana__subtitulo">{{ propiedad.codigo }} · {{ propiedad.direccion }}</p>
+          </div>
+        </div>
+        <button type="button" class="ventana__cerrar" data-volver-titular aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body ventana__cuerpo">
+        <div class="traspaso">
+          <div class="traspaso__persona">
+            <span class="traspaso__etiqueta">Titular saliente</span>
+            <strong>{{ titular.propietario.get_full_name }}</strong>
+            <span class="traspaso__dato">{{ titular.propietario.cedula }}</span>
+          </div>
+          <svg class="traspaso__flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          <div class="traspaso__persona traspaso__persona--entrante">
+            <span class="traspaso__etiqueta">Titular entrante</span>
+            <strong>{{ entrante.get_full_name }}</strong>
+            <span class="traspaso__dato">{{ entrante.cedula }}</span>
+          </div>
+        </div>
+        <div class="aviso aviso--info mb-0">
+          El cambio es <strong>inmediato</strong>: desde hoy, {{ hoy|date:"d/m/Y" }}, la propiedad aparecerá en «Mis propiedades» de {{ entrante.get_full_name }} y saldrá del listado de {{ titular.propietario.get_full_name }}. Se conservan el código, el inventario y el historial.
+        </div>
+      </div>
+      <div class="ventana__pie">
+        <button type="button" class="btn btn-doma-secundario" data-volver-titular>Volver y corregir</button>
+        <button type="submit" form="form-titular" name="paso" value="confirmar" class="btn btn-primary btn-doma">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="btn-doma__icono"><path d="m5 12 5 5 9-10"/></svg>
+          Confirmar cambio
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}

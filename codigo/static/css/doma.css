@@ -264,3 +264,12 @@ a.app__enlace:hover { background: var(--doma-fondo-lateral); color: var(--doma-m
 .ventana__icono--peligro svg { stroke: var(--doma-error); }
 .ventana__icono--grande { width: 3.5rem; height: 3.5rem; border-radius: 1rem; }
 .ventana__icono--grande svg { width: 1.75rem; height: 1.75rem; }
+
+/* Cambio de titularidad */
+.traspaso { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .75rem; }
+.traspaso__persona { display: flex; flex-direction: column; gap: .125rem; border: 1px solid var(--doma-borde); border-radius: .75rem; padding: .75rem 1rem; background: #fff; }
+.traspaso__persona--entrante { background: var(--doma-fondo-lateral); border-color: #d6c9ea; }
+.traspaso__etiqueta { font-size: .75rem; color: var(--doma-texto-medio); }
+.traspaso__dato { font-size: .8125rem; color: var(--doma-texto-medio); }
+.traspaso__flecha { width: 1.5rem; height: 1.5rem; fill: none; stroke: var(--doma-acento); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.aviso--info { background: var(--doma-fondo-lateral); color: var(--doma-texto); padding-right: 1rem; }

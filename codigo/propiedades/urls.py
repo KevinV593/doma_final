@@ -11,4 +11,5 @@ urlpatterns = [
     path("<str:codigo>/editar/", views.editar, name="editar"),
     path("<str:codigo>/eliminar/", views.eliminar, name="eliminar"),
     path("<str:codigo>/baja/", views.baja, name="baja"),
+    path("<str:codigo>/titular/", views.cambiar_titular, name="cambiar_titular"),
 ]
