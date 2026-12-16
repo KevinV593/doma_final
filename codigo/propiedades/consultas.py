@@ -32,6 +32,7 @@ def con_datos_de_listado(propiedades, hoy=None):
         Q(fecha_fin__isnull=True) | Q(fecha_fin__gte=hoy),
         propiedad=OuterRef("pk"),
         fecha_inicio__lte=hoy,
+        terminado_en__isnull=True,  # un contrato terminado deja de estar vigente (RF-57)
     )
     return propiedades.annotate(
         titular_id=Subquery(titular.values("propietario_id")[:1]),
@@ -87,7 +88,7 @@ def contrato_vigente(propiedad, hoy=None):
     """Contrato que cubre el día indicado (impide la baja, RF-13)."""
     hoy = hoy or timezone.localdate()
     return (
-        Contrato.objects.filter(propiedad=propiedad, fecha_inicio__lte=hoy)
+        Contrato.objects.filter(propiedad=propiedad, fecha_inicio__lte=hoy, terminado_en__isnull=True)
         .filter(Q(fecha_fin__isnull=True) | Q(fecha_fin__gte=hoy))
         .first()
     )

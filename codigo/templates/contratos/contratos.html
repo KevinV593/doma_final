@@ -1,0 +1,183 @@
+{% extends "comun/app_base.html" %}
+{% block titulo %}Contratos · {{ propiedad.codigo }}{% endblock %}
+{% block pagina %}
+<a href="{% url 'propiedades:ficha' propiedad.codigo %}" class="enlace-volver">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+  Volver a la ficha
+</a>
+
+<div class="ficha-cabecera">
+  <div>
+    <div class="ficha-cabecera__titulo">
+      <h1 class="pagina__titulo mb-0">Contratos</h1>
+      <span class="chip-borde chip-borde--suave">{{ propiedad.codigo }}{% if propiedad.identificador_unidad %} · {{ propiedad.identificador_unidad }}{% endif %}</span>
+      {% if not gestionable %}<span class="estado-pill estado-pill--baja">Dada de baja</span>{% endif %}
+    </div>
+    <p class="pagina__subtitulo mb-0 mt-1">{{ propiedad.direccion }}</p>
+  </div>
+  {% if gestionable %}
+  <div class="d-flex flex-wrap gap-2">
+    <button type="button" class="btn btn-primary btn-doma" data-bs-toggle="modal" data-bs-target="#ventana-contrato">
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="btn-doma__icono"><path d="M12 5v14M5 12h14"/></svg>
+      Registrar contrato
+    </button>
+  </div>
+  {% endif %}
+</div>
+
+<article class="panel p-0">
+  <section class="contrato-vigente">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+      <div>
+        <h2 class="panel__titulo">Contrato vigente</h2>
+        <p class="panel__subtitulo">{% if vigente %}Cubre el día de hoy, {{ hoy|date:"d/m/Y" }}.{% else %}La propiedad está libre hoy.{% endif %}</p>
+      </div>
+      {% if vigente and gestionable %}
+      <div class="d-flex flex-wrap gap-2">
+        <a href="?version={{ vigente.pk }}" class="btn btn-doma-secundario">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="btn-doma__icono"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>
+          Renovar o modificar
+        </a>
+        <button type="button" class="btn btn-doma-peligro" data-bs-toggle="modal" data-bs-target="#ventana-terminar">Terminar contrato</button>
+      </div>
+      {% endif %}
+    </div>
+    {% if vigente %}
+    <dl class="datos-ficha datos-ficha--cuatro">
+      <div><dt>{{ vigente.get_tipo_contraparte_display }}</dt><dd class="datos-ficha__destacado">{{ vigente.contraparte }}</dd></div>
+      <div><dt>Modalidad</dt><dd class="datos-ficha__destacado datos-ficha__acento">{{ vigente.get_modalidad_display }}</dd></div>
+      <div><dt>Vigencia</dt><dd>{{ vigente.fecha_inicio|date:"d/m/Y" }} – {% if vigente.fecha_fin %}{{ vigente.fecha_fin|date:"d/m/Y" }}{% else %}sin vencimiento{% endif %}</dd></div>
+      <div><dt>Versión que aplica hoy</dt><dd>{% if vigente.version_actual %}Versión {{ vigente.version_actual.numero }} · {{ vigente.version_actual.get_entrega_display }}{% else %}—{% endif %}</dd></div>
+      {% if vigente.modalidad == "anticresis" %}<div><dt>Anticresis</dt><dd>USD {{ vigente.monto_anticresis|floatformat:"2g" }} · {{ vigente.plazo_meses }} meses</dd></div>{% endif %}
+    </dl>
+    {% else %}
+    <p class="vacio-corto mb-0">Sin contrato vigente.{% if gestionable %} Usa «Registrar contrato» para asociar uno a esta propiedad.{% endif %}</p>
+    {% endif %}
+  </section>
+
+  <section>
+    <div class="panel__cabecera">
+      <h2 class="panel__titulo">Historial de contratos y versiones</h2>
+      <p class="panel__subtitulo">Documentos notarizados cargados para la propiedad. Cada versión indica si hubo entrega de bienes.</p>
+    </div>
+    {% for c in contratos %}
+    <div class="contrato">
+      <div class="contrato__cabecera">
+        <div class="min-w-0">
+          <p class="contrato__titulo">{{ c.contraparte }} <span class="contrato__tipo">· {{ c.get_tipo_contraparte_display }}</span></p>
+          <p class="contrato__datos">{{ c.get_modalidad_display }} · {{ c.fecha_inicio|date:"d/m/Y" }} – {% if c.fecha_fin %}{{ c.fecha_fin|date:"d/m/Y" }}{% else %}sin vencimiento{% endif %}{% if c.terminado_en %} · terminado por {{ c.terminado_por.get_full_name }} el {{ c.terminado_en|date:"d/m/Y" }}{% endif %}</p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <span class="estado-contrato estado-contrato--{{ c.estado }}">{{ c.estado_texto }}</span>
+          {% if gestionable and not c.terminado_en and c != vigente %}
+          <a href="?version={{ c.pk }}" class="boton-icono" title="Nueva versión" aria-label="Nueva versión del contrato con {{ c.contraparte }}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>
+          </a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table tabla-doma tabla-doma--compacta align-middle mb-0">
+          <thead><tr><th scope="col">Versión</th><th scope="col">Surte efecto</th><th scope="col">Entrega de bienes</th><th scope="col">Registrada por</th><th scope="col" class="text-end">Documento</th></tr></thead>
+          <tbody>
+            {% for v in c.versiones.all %}
+            <tr>
+              <td class="fw-semibold">{{ v.numero }}{% if v == c.version_actual and c.estado == "vigente" %} <span class="chip-borde chip-borde--suave ms-1">Aplica hoy</span>{% endif %}</td>
+              <td>{{ v.fecha_efectiva|date:"d/m/Y" }}{% if v.fecha_fin %}<div class="small text-secondary">fin {{ v.fecha_fin|date:"d/m/Y" }}</div>{% endif %}</td>
+              <td>
+                <span class="entrega entrega--{{ v.entrega }}">{{ v.get_entrega_display }}</span>
+                {% if v.inventario_pendiente %}<span class="estado-inventario estado-inventario--pendiente_revision ms-1">Inventario pendiente de revisión</span>{% endif %}
+              </td>
+              <td>{{ v.registrado_por.get_full_name }}<div class="small text-secondary">{{ v.registrado_en|date:"d/m/Y" }}</div></td>
+              <td class="text-end"><a href="{% url 'contratos:pdf' propiedad.codigo c.pk v.numero %}" class="enlace-suave text-nowrap"><span class="archivo-pdf" aria-hidden="true">PDF</span> {{ v.documento_nombre|truncatechars:32 }}</a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% empty %}
+    <p class="vacio-corto mx-4 mb-4">Sin contratos registrados.</p>
+    {% endfor %}
+  </section>
+</article>
+
+{% if gestionable %}
+  {% include "contratos/_ventana_contrato.html" %}
+  {% if ventana == "confirmar_contrato" %}{% include "contratos/_ventana_confirmar_contrato.html" %}{% endif %}
+  {% if contrato_editado %}{% include "contratos/_ventana_version.html" %}{% endif %}
+  {% if vigente %}{% include "contratos/_ventana_terminar.html" %}{% endif %}
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if gestionable %}
+<script>
+  (function () {
+    const mostrar = function (id) { bootstrap.Modal.getOrCreateInstance(document.getElementById(id)).show(); };
+    // Modalidad: en anticresis se piden monto y plazo y la fecha de fin se calcula (RF-33).
+    const modalidad = document.querySelector("[data-modalidad]");
+    const inicio = document.getElementById("id_fecha_inicio");
+    const plazo = document.getElementById("id_plazo_meses");
+    const finCalculada = document.querySelector("[data-fin-calculada]");
+    function calcularFin() {
+      const meses = parseInt(plazo.value, 10);
+      if (!inicio.value || !(meses > 0)) { finCalculada.textContent = "Se calcula con el inicio y el plazo"; return; }
+      const [a, m, d] = inicio.value.split("-").map(Number);
+      const total = m - 1 + meses;
+      const anio = a + Math.floor(total / 12), mes = total % 12;
+      const dia = Math.min(d, new Date(anio, mes + 1, 0).getDate());
+      finCalculada.textContent = String(dia).padStart(2, "0") + "/" + String(mes + 1).padStart(2, "0") + "/" + anio;
+    }
+    function aplicarModalidad() {
+      const esAnticresis = modalidad.value === "anticresis";
+      document.querySelector("[data-anticresis]").hidden = !esAnticresis;
+      document.querySelector("[data-fin-libre]").hidden = esAnticresis;
+      calcularFin();
+    }
+    modalidad.addEventListener("change", aplicarModalidad);
+    inicio.addEventListener("input", calcularFin);
+    plazo.addEventListener("input", calcularFin);
+    aplicarModalidad();
+    // Tipo de contraparte: sugerencias de las registradas de ese tipo (RF-32).
+    const contraparte = document.getElementById("id_contraparte");
+    const etiqueta = document.querySelector("[data-etiqueta-contraparte]");
+    document.querySelectorAll("[data-tipo-contraparte]").forEach(function (radio) {
+      radio.addEventListener("change", function () {
+        const externo = radio.value === "administrador_externo";
+        contraparte.setAttribute("list", externo ? "lista-administradores" : "lista-inquilinos");
+        etiqueta.firstChild.textContent = (externo ? "Administrador externo" : "Inquilino") + " ";
+      });
+    });
+    // Nombre del PDF elegido.
+    document.querySelectorAll("[data-archivo-pdf]").forEach(function (entrada) {
+      entrada.addEventListener("change", function () {
+        if (entrada.files.length) { entrada.closest(".adjunto-pdf").querySelector("[data-nombre-pdf]").textContent = entrada.files[0].name; }
+      });
+    });
+    // Resumen: «Volver y corregir» reabre el formulario con los datos.
+    document.querySelectorAll("[data-confirmacion]").forEach(function (ventana) {
+      const modal = bootstrap.Modal.getOrCreateInstance(ventana);
+      modal.show();
+      ventana.querySelectorAll("[data-volver]").forEach(function (boton) {
+        boton.addEventListener("click", function () {
+          ventana.addEventListener("hidden.bs.modal", function () { mostrar(ventana.dataset.confirmacion); }, { once: true });
+          modal.hide();
+        });
+      });
+    });
+    {% if ventana == "contrato" %}mostrar("ventana-contrato");{% endif %}
+    {% if ventana == "version" %}mostrar("ventana-version");{% endif %}
+    // Al cerrar una ventana abierta por enlace, limpiar la dirección.
+    ["ventana-contrato", "ventana-version"].forEach(function (id) {
+      const ventana = document.getElementById(id);
+      if (!ventana) { return; }
+      ventana.addEventListener("hidden.bs.modal", function () {
+        if (document.querySelector(".modal.show")) { return; }
+        const base = "{% url 'contratos:listado' propiedad.codigo %}";
+        if (location.search.match(/version|nuevo/)) { location.href = base; }
+      });
+    });
+  })();
+</script>
+{% endif %}
+{% endblock %}

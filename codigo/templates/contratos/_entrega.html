@@ -1,0 +1,15 @@
+{% comment %}Decisión de entrega de bienes (RF-36, RF-40, D-6): todos los bienes del inventario o ninguno.{% endcomment %}
+<fieldset class="campo">
+  <legend class="campo__etiqueta">Entrega de bienes <span class="campo__obligatorio">*</span></legend>
+  <div class="opciones-tarjeta">
+    <label class="opcion-tarjeta{% if not bienes %} opcion-tarjeta--inactiva{% endif %}">
+      <input type="radio" name="entrega" value="con_entrega"{% if campo.value == "con_entrega" %} checked{% endif %}{% if not bienes %} disabled{% endif %}>
+      <span><strong>Entregar los bienes del inventario</strong><small>{% if bienes %}Los {{ bienes|length }} bien{{ bienes|length|pluralize:"es" }} del listado. El detalle consta en el PDF.{% else %}No hay bienes registrados.{% endif %}</small></span>
+    </label>
+    <label class="opcion-tarjeta">
+      <input type="radio" name="entrega" value="sin_entrega"{% if campo.value == "sin_entrega" or not bienes and not campo.value %} checked{% endif %}>
+      <span><strong>Sin entrega de bienes</strong><small>Se registra así aunque la propiedad tenga bienes.</small></span>
+    </label>
+  </div>
+  {% for error in campo.errors %}<div class="campo-error">{{ error }}</div>{% endfor %}
+</fieldset>

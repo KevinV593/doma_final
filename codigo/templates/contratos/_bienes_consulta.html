@@ -1,0 +1,33 @@
+{% comment %}Listado completo de bienes en modo de consulta (RF-35). Recibe bienes e inventario.{% endcomment %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+  <div class="d-flex align-items-center gap-2">
+    <span class="campo__etiqueta mb-0">Estado del inventario</span>
+    <span class="estado-inventario estado-inventario--{{ inventario.estado }}">{{ inventario.get_estado_display }}</span>
+  </div>
+  {% if enlace_inventario %}
+  <a href="{% url 'inventario:ver' propiedad.codigo %}" class="enlace-suave small" target="_blank" rel="noopener">Corregir en el inventario ↗</a>
+  {% endif %}
+</div>
+{% if bienes %}
+<div class="table-responsive bienes-consulta">
+  <table class="table tabla-doma tabla-doma--compacta align-middle mb-0">
+    <thead><tr><th scope="col">Bien</th><th scope="col">Zona</th><th scope="col" class="text-end">Cantidad</th><th scope="col">Estado</th><th scope="col" class="text-end">Valor unitario</th></tr></thead>
+    <tbody>
+      {% for b in bienes %}
+      <tr>
+        <td><span class="fw-semibold">{{ b.nombre }}</span>{% if b.atributos %}<div class="atributos">{% for clave, valor in b.atributos.items %}<span class="atributo">{{ clave }}: {{ valor }}</span>{% endfor %}</div>{% endif %}</td>
+        <td>{{ b.zona.nombre|default:"Sin zona" }}</td>
+        <td class="text-end">{{ b.cantidad }}</td>
+        <td><span class="conservacion conservacion--{{ b.estado_conservacion }}">{{ b.get_estado_conservacion_display }}</span></td>
+        <td class="text-end text-nowrap">USD {{ b.valor_unitario|floatformat:"2g" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="vacio-corto mb-0">{% if inventario.estado == "sin_bienes" %}Confirmado: la propiedad está sin bienes.{% else %}La propiedad no tiene bienes registrados.{% endif %} El contrato solo puede continuar sin entrega de bienes.</p>
+{% endif %}
+{% if inventario.estado == "pendiente_revision" %}
+<div class="aviso aviso--pendiente mt-2 mb-0" role="note">El inventario está «Pendiente de revisión». Si confirmas así, la versión del contrato guardará esa indicación.</div>
+{% endif %}

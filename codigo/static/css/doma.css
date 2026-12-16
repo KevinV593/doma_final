@@ -303,3 +303,63 @@ a.app__enlace:hover { background: var(--doma-fondo-lateral); color: var(--doma-m
 .enlace-boton:hover { color: var(--doma-morado); text-decoration: underline; }
 .atributos-lista { display: flex; flex-direction: column; gap: .5rem; }
 .atributo-fila { display: grid; grid-template-columns: 1fr 1.5fr auto; gap: .5rem; align-items: center; }
+
+/* Contratos (RF-31 a RF-40, RF-57) */
+.opciones { display: flex; flex-wrap: wrap; gap: .5rem; }
+.opcion { position: relative; margin: 0; }
+.opcion input { position: absolute; opacity: 0; pointer-events: none; }
+.opcion span { display: inline-block; padding: .5rem 1rem; border: 1px solid var(--doma-borde-campo); border-radius: 999px; font-size: .875rem; font-weight: 500; background: #fff; cursor: pointer; }
+.opcion input:checked + span { background: var(--doma-morado); border-color: var(--doma-morado); color: #fff; }
+.opcion input:focus-visible + span, .opcion-tarjeta input:focus-visible + span { outline: 2px solid var(--doma-morado); outline-offset: 2px; }
+.opciones-tarjeta { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .75rem; }
+.opcion-tarjeta { position: relative; margin: 0; cursor: pointer; }
+.opcion-tarjeta input { position: absolute; top: 1rem; left: 1rem; accent-color: var(--doma-morado); }
+.opcion-tarjeta span { display: flex; flex-direction: column; gap: .125rem; height: 100%; border: 1px solid var(--doma-borde-campo); border-radius: .75rem; padding: .75rem 1rem .75rem 2.5rem; background: #fff; font-size: .875rem; }
+.opcion-tarjeta small { color: var(--doma-texto-medio); font-size: .75rem; }
+.opcion-tarjeta input:checked + span { border-color: var(--doma-acento); background: var(--doma-fondo-lateral); box-shadow: 0 0 0 1px var(--doma-acento) inset; }
+.opcion-tarjeta--inactiva { cursor: not-allowed; opacity: .55; }
+fieldset.campo legend { float: none; width: auto; margin-bottom: .375rem; }
+.adjunto-pdf { display: flex; align-items: center; gap: .875rem; background: var(--doma-fondo-lateral); border: 1px dashed #c9b8e0; border-radius: .75rem; padding: .875rem 1rem; cursor: pointer; margin: 0; }
+.adjunto-pdf:hover { border-color: var(--doma-acento); }
+.adjunto-pdf:focus-within { outline: 2px solid var(--doma-morado); outline-offset: 2px; }
+.adjunto-pdf--error { border-color: var(--doma-error); background: #fff8f7; }
+.adjunto-pdf__icono { width: 2.5rem; height: 2.5rem; border-radius: .625rem; background: #fff; border: 1px solid var(--doma-borde); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.adjunto-pdf__icono svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: var(--doma-acento); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.adjunto-pdf__texto { display: flex; flex-direction: column; min-width: 0; flex: 1; font-size: .875rem; }
+.adjunto-pdf__texto strong { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adjunto-pdf__texto span { font-size: .75rem; color: var(--doma-texto-medio); }
+.adjunto-pdf__boton { pointer-events: none; padding: .3rem .9rem; }
+.archivo-pdf { display: inline-block; font-size: .625rem; font-weight: 700; letter-spacing: .3px; color: #fff; background: var(--doma-error); border-radius: .25rem; padding: .1rem .3rem; vertical-align: middle; }
+.descripciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0; margin: 0; border: 1px solid var(--doma-borde); border-radius: .75rem; overflow: hidden; }
+.descripciones > div { padding: .75rem 1rem; border-bottom: 1px solid var(--doma-borde); }
+.descripciones dt { font-size: .75rem; font-weight: 400; color: var(--doma-texto-medio); }
+.descripciones dd { font-size: .875rem; font-weight: 600; margin: .125rem 0 0; }
+.descripciones dd small { display: block; font-weight: 400; color: var(--doma-texto-medio); font-size: .75rem; }
+.comparativa { display: grid; gap: .5rem; }
+.comparativa__fila { display: grid; grid-template-columns: 9rem 1fr 1fr; align-items: center; gap: .75rem; border: 1px solid var(--doma-borde); border-radius: .75rem; padding: .75rem 1rem; font-size: .875rem; }
+.comparativa__fila--nueva { background: var(--doma-fondo-lateral); border-color: #d6c9ea; }
+.comparativa__fila span { display: block; font-size: .75rem; color: var(--doma-texto-medio); }
+.comparativa__titulo { font-weight: 600; color: var(--doma-texto) !important; font-size: .875rem !important; }
+.contrato-vigente { padding: 1.5rem 1.75rem; border-bottom: 1px solid var(--doma-borde); }
+.datos-ficha--cuatro { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+.contrato { border-top: 1px solid var(--doma-borde); }
+.contrato__cabecera { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; padding: .875rem 1.75rem; background: #fbfafd; }
+.contrato__titulo { font-weight: 600; margin: 0; }
+.contrato__tipo { font-weight: 400; color: var(--doma-texto-medio); font-size: .875rem; }
+.contrato__datos { margin: .125rem 0 0; font-size: .8125rem; color: var(--doma-texto-medio); }
+.estado-contrato { display: inline-block; padding: .15rem .65rem; border-radius: 999px; font-size: .8rem; font-weight: 500; }
+.estado-contrato--vigente { background: var(--doma-morado); color: #fff; }
+.estado-contrato--programado { background: var(--doma-morado-claro); color: var(--doma-morado); }
+.estado-contrato--finalizado { background: #f1eff4; color: var(--doma-texto-medio); }
+.estado-contrato--terminado { background: #3b3742; color: #fff; }
+.entrega { display: inline-block; padding: .15rem .6rem; border-radius: 999px; font-size: .78rem; font-weight: 500; }
+.entrega--con_entrega { background: var(--doma-morado-claro); color: var(--doma-morado); }
+.entrega--sin_entrega { background: #f1eff4; color: var(--doma-texto-medio); }
+.tabla-doma--compacta thead th, .tabla-doma--compacta tbody td { padding: .6rem 1rem; font-size: .8125rem; }
+.contrato .tabla-doma--compacta thead th:first-child, .contrato .tabla-doma--compacta tbody td:first-child { padding-left: 1.75rem; }
+.contrato .tabla-doma--compacta thead th:last-child, .contrato .tabla-doma--compacta tbody td:last-child { padding-right: 1.75rem; }
+.bienes-consulta { border: 1px solid var(--doma-borde); border-radius: .75rem; max-height: 16rem; overflow-y: auto; }
+.vacio-corto { border: 1px dashed #ddd6e8; border-radius: .75rem; padding: .875rem 1rem; font-size: .875rem; color: var(--doma-texto-medio); background: #fff; }
+.aviso--pendiente { background: #fff4e0; border-color: #f0d29a; color: #6b4100; padding-right: 1rem; }
+@media (max-width: 575.98px) { .comparativa__fila { grid-template-columns: 1fr 1fr; } .comparativa__titulo { grid-column: 1 / -1; } }
+.panel.p-0 { overflow: hidden; }

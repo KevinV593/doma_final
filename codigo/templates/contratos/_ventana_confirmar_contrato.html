@@ -1,0 +1,41 @@
+{# Resumen antes de confirmar (RF-37). Maqueta: «Paso 2: Revisar datos del contrato». #}
+<div class="modal fade ventana" id="ventana-confirmar-contrato" tabindex="-1" aria-labelledby="ventana-confirmar-contrato-titulo" aria-hidden="true" data-confirmacion="ventana-contrato">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable ventana__dialogo--ancha">
+    <div class="modal-content ventana__contenido">
+      <div class="ventana__cabecera">
+        <div class="d-flex align-items-center gap-3">
+          <span class="ventana__icono" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 10h8M8 14l2 2 4-4"/></svg></span>
+          <div>
+            <h2 class="ventana__titulo" id="ventana-confirmar-contrato-titulo">Revisar datos del contrato</h2>
+            <p class="ventana__subtitulo">Al confirmar se guardan el contrato, el PDF y la indicación de entrega.</p>
+          </div>
+        </div>
+        <button type="button" class="ventana__cerrar" data-volver aria-label="Volver al formulario"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="modal-body ventana__cuerpo">
+        <dl class="descripciones">
+          <div><dt>Propiedad</dt><dd>{{ propiedad.codigo }}{% if propiedad.identificador_unidad %} · {{ propiedad.identificador_unidad }}{% endif %}<small>{{ propiedad.direccion }}</small></dd></div>
+          <div><dt>Modalidad</dt><dd>{{ modalidad_texto }}</dd></div>
+          <div><dt>{{ tipo_texto }}</dt><dd>{{ resumen.contraparte }}</dd></div>
+          <div><dt>Vigencia</dt><dd>{{ resumen.fecha_inicio|date:"d/m/Y" }} – {% if resumen.fecha_fin %}{{ resumen.fecha_fin|date:"d/m/Y" }}{% else %}sin vencimiento{% endif %}</dd></div>
+          {% if resumen.modalidad == "anticresis" %}
+          <div><dt>Anticresis</dt><dd>USD {{ resumen.monto_anticresis|floatformat:"2g" }} · {{ resumen.plazo_meses }} mes{{ resumen.plazo_meses|pluralize:"es" }}</dd></div>
+          {% endif %}
+          <div><dt>Contrato notarizado</dt><dd class="d-flex align-items-center gap-2"><span class="archivo-pdf" aria-hidden="true">PDF</span>{{ adjunto_contrato.nombre }}</dd></div>
+          <div><dt>Entrega</dt><dd>{{ entrega_texto }}</dd></div>
+        </dl>
+        <section class="ventana__seccion">
+          <h3 class="ventana__seccion-titulo">Bienes de la propiedad</h3>
+          {% include "contratos/_bienes_consulta.html" with enlace_inventario=False %}
+        </section>
+      </div>
+      <div class="ventana__pie">
+        <button type="button" class="btn btn-doma-secundario" data-volver>Volver y corregir</button>
+        <button type="submit" form="form-contrato" name="paso" value="guardar" class="btn btn-primary btn-doma">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="btn-doma__icono"><path d="m5 12 5 5 9-10"/></svg>
+          Confirmar contrato
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
