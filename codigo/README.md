@@ -24,6 +24,43 @@ El diseño está en `../diseno/modelo_datos_incremento_1.html` (o `.md`) y el di
 Las reglas que garantiza PostgreSQL están en las migraciones `*/migrations/0002_reglas_sql.py`
 (triggers, secuencias y referencias compuestas) y en los `Meta.constraints` de cada modelo.
 
+## Levantar en Linux (Fedora)
+
+Una sola vez, instala Git, Python y Docker (guía oficial: https://docs.docker.com/engine/install/fedora/):
+
+```bash
+sudo dnf install -y git gh python3 dnf-plugins-core
+sudo dnf config-manager addrepo --from-repofile=https://download.docker.com/linux/fedora/docker-ce.repo
+sudo dnf install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+sudo systemctl enable --now docker
+sudo usermod -aG docker $USER   # cierra sesión y vuelve a entrar para usar docker sin sudo
+```
+
+Clona el repositorio (el repo es privado: `gh auth login` te pide iniciar sesión en GitHub):
+
+```bash
+gh auth login
+gh repo clone KevinV593/doma_final
+cd doma_final/codigo
+```
+
+Luego, dentro de `codigo`:
+
+```bash
+cp .env.example .env && nano .env      # cambia DJANGO_SECRET_KEY y POSTGRES_PASSWORD
+docker compose up -d db
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py test                  # debe terminar con OK
+python manage.py createsuperuser
+python manage.py runserver
+```
+
+Cada vez que se fusione un cambio nuevo: `git pull` en la carpeta del repo y luego
+`source .venv/bin/activate && python manage.py migrate`.
+
 ## Levantar la base en Windows (PowerShell)
 
 Abre PowerShell en esta carpeta (`codigo`).
