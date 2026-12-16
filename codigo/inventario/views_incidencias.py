@@ -7,6 +7,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from comun.archivos import adjunto_del_formulario, descartar_adjunto_pendiente, obtener_adjunto_pendiente
+from finanzas.consultas import puede_registrar
 from propiedades.models import EstadoPropiedad
 
 from .forms import AnularIncidenciaForm, IncidenciaForm
@@ -57,7 +58,13 @@ def _pagina(request, propiedad, **extra):
     }
     contexto.update(extra)
     if contexto["detalle"]:
-        contexto["detalle_modificable"] = _modificable(contexto["detalle"], propiedad)
+        detalle = contexto["detalle"]
+        contexto["detalle_modificable"] = _modificable(detalle, propiedad)
+        contexto["pagos"] = list(detalle.pagos.select_related("periodo").order_by("fecha", "registrado_en"))
+        contexto["total_pagado"] = sum(p.monto for p in contexto["pagos"])
+        contexto["puede_pagar"] = (
+            contexto["detalle_modificable"] and bool(detalle.responsable) and puede_registrar(request.user, propiedad)
+        )
     return render(request, "inventario/incidencias.html", contexto)
 
 

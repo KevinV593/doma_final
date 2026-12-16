@@ -2,6 +2,7 @@ from django import forms
 
 from comun.archivos import validar_pdf
 from contratos.models import Contrato, Modalidad
+from inventario.models import EstadoIncidencia, Incidencia, Responsable
 
 from .consultas import periodo_cerrado
 from .models import Movimiento, TipoMovimiento, primer_dia_del_mes
@@ -20,7 +21,7 @@ class MovimientoForm(forms.ModelForm):
 
     class Meta:
         model = Movimiento
-        fields = ["tipo", "fecha", "concepto", "monto", "es_cobro_alquiler", "contrato"]
+        fields = ["tipo", "fecha", "concepto", "monto", "es_cobro_alquiler", "contrato", "incidencia"]
         labels = {"tipo": "Tipo", "fecha": "Fecha del cobro o pago", "concepto": "Concepto",
                   "es_cobro_alquiler": "Es un cobro de alquiler", "contrato": "Contrato"}
         error_messages = {
@@ -47,6 +48,26 @@ class MovimientoForm(forms.ModelForm):
         self.fields["contrato"].label_from_instance = lambda c: (
             f"{c.contraparte} · {c.get_modalidad_display()} · desde {c.fecha_inicio:%d/%m/%Y}"
         )
+        # Pago del daño de una incidencia activa de la propiedad que ya indica quién paga.
+        incidencias = Incidencia.objects.filter(propiedad=propiedad).exclude(responsable="")
+        if not self.instance.incidencia_id:
+            incidencias = incidencias.filter(estado=EstadoIncidencia.ACTIVA)
+        self.fields["incidencia"].queryset = incidencias
+        self.fields["incidencia"].required = False
+        self.fields["incidencia"].widget = forms.HiddenInput()
+        if self.instance.incidencia_id:
+            self.fields["incidencia"].disabled = True  # un pago no se pasa a otra incidencia
+
+    @property
+    def incidencia_vinculada(self):
+        if self.instance.incidencia_id:
+            return self.instance.incidencia
+        valor = self["incidencia"].value()
+        return self.fields["incidencia"].queryset.filter(pk=valor).first() if str(valor or "").isdigit() else None
+
+    @staticmethod
+    def tipo_de_pago(incidencia):
+        return TipoMovimiento.INGRESO if incidencia.responsable == Responsable.INQUILINO else TipoMovimiento.EGRESO
 
     def clean_concepto(self):
         return " ".join(self.cleaned_data["concepto"].split())
@@ -84,8 +105,16 @@ class MovimientoForm(forms.ModelForm):
                 self.add_error("fecha", f"El contrato inicia el {contrato.fecha_inicio:%d/%m/%Y}: el cobro no puede ser anterior.")
         else:
             datos["contrato"] = None
+        incidencia = datos.get("incidencia")
+        if incidencia:
+            if datos.get("es_cobro_alquiler"):
+                self.add_error("es_cobro_alquiler", "El pago de una incidencia no es un cobro de alquiler.")
+            if datos.get("tipo") and datos["tipo"] != self.tipo_de_pago(incidencia):
+                self.add_error("tipo", f"Paga el {incidencia.get_responsable_display().lower()}: "
+                                       f"se registra como {self.tipo_de_pago(incidencia).label.lower()}.")
         return datos
 
     def save(self, commit=True):
         self.instance.contrato = self.cleaned_data.get("contrato")
+        self.instance.incidencia = self.cleaned_data.get("incidencia")
         return super().save(commit)

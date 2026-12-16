@@ -54,9 +54,19 @@
           </div>
         </section>
         <section class="ventana__seccion">
-          <h3 class="ventana__seccion-titulo">2. Responsable y costo <span class="text-secondary fw-normal small">(opcional)</span></h3>
+          <h3 class="ventana__seccion-titulo">2. Quién paga y costo <span class="text-secondary fw-normal small">(opcional)</span></h3>
           <div class="row g-3">
-            <div class="col-md-7">{% include "propiedades/_campo.html" with campo=f.responsable marcador="Ej. Inquilino o proveedor" %}</div>
+            <div class="col-md-7">
+              <div class="campo">
+                <label for="id_responsable" class="campo__etiqueta">{{ f.responsable.label }}</label>
+                <select name="responsable" id="id_responsable" class="form-select campo__control{% if f.responsable.errors %} is-invalid{% endif %}"{% if f.tiene_pagos %} disabled{% endif %}>
+                  {% for valor, texto in f.responsable.field.choices %}<option value="{{ valor }}"{% if f.responsable.value|default_if_none:'' == valor %} selected{% endif %}>{{ texto }}</option>{% endfor %}
+                </select>
+                {% if f.tiene_pagos %}<input type="hidden" name="responsable" value="{{ f.responsable.value }}">{% endif %}
+                {% for error in f.responsable.errors %}<div class="campo-error">{{ error }}</div>{% endfor %}
+                <div class="form-text">{% if f.tiene_pagos %}Ya tiene pagos registrados: no se puede cambiar.{% else %}Inquilino: el pago entra como ingreso. Propietario: sale como egreso.{% endif %}</div>
+              </div>
+            </div>
             <div class="col-md-5">{% include "propiedades/_campo.html" with campo=f.monto_danio prefijo="USD" decimal=True marcador="0,00" ayuda="Déjalo vacío si aún no se conoce." %}</div>
             <div class="col-12">
               <div class="campo">

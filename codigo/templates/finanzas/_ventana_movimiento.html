@@ -17,6 +17,12 @@
       </div>
       <div class="modal-body ventana__cuerpo">
         {% if f.non_field_errors %}{% include "usuarios/_alerta_error.html" with texto=f.non_field_errors.0 %}{% endif %}
+        {% with inc=f.incidencia_vinculada %}{% if inc %}
+        <input type="hidden" name="incidencia" value="{{ inc.pk }}">
+        <div class="aviso aviso--info" role="note">
+          Pago de la incidencia del {{ inc.fecha_ocurrencia|date:"d/m/Y" }}. Paga el <strong>{{ inc.get_responsable_display|lower }}</strong>, así que se registra como <strong>{% if inc.responsable == "inquilino" %}ingreso{% else %}egreso{% endif %}</strong>.{% if inc.factura and not e %} Si no adjuntas un comprobante, se usa la factura de la incidencia.{% endif %}
+        </div>
+        {% endif %}{% endwith %}
         <div class="titular-fijo">
           <span>{{ propiedad.codigo }}{% if propiedad.identificador_unidad %} · {{ propiedad.identificador_unidad }}{% endif %} · {{ propiedad.direccion }}</span>
           <span class="titular-fijo__nota">Propiedad</span>
@@ -25,10 +31,12 @@
           <div class="col-sm-6">
             <fieldset class="campo">
               <legend class="campo__etiqueta">Tipo <span class="campo__obligatorio">*</span></legend>
+              {% with inc=f.incidencia_vinculada %}
               <div class="opciones" role="radiogroup">
-                <label class="opcion"><input type="radio" name="tipo" value="ingreso"{% if f.tipo.value == "ingreso" %} checked{% endif %}><span>Ingreso</span></label>
-                <label class="opcion"><input type="radio" name="tipo" value="egreso"{% if f.tipo.value == "egreso" %} checked{% endif %}><span>Egreso</span></label>
+                <label class="opcion"><input type="radio" name="tipo" value="ingreso"{% if f.tipo.value == "ingreso" %} checked{% endif %}{% if inc and inc.responsable != "inquilino" %} disabled{% endif %}><span>Ingreso</span></label>
+                <label class="opcion"><input type="radio" name="tipo" value="egreso"{% if f.tipo.value == "egreso" %} checked{% endif %}{% if inc and inc.responsable != "propietario" %} disabled{% endif %}><span>Egreso</span></label>
               </div>
+              {% endwith %}
               {% for error in f.tipo.errors %}<div class="campo-error">{{ error }}</div>{% endfor %}
             </fieldset>
           </div>
@@ -36,7 +44,7 @@
           <div class="col-12">{% include "propiedades/_campo.html" with campo=f.concepto obligatorio=True marcador="Ej. Alquiler de noviembre, mantenimiento" %}</div>
           <div class="col-sm-6">{% include "propiedades/_campo.html" with campo=f.monto obligatorio=True prefijo="USD" decimal=True marcador="0,00" %}</div>
           <div class="col-sm-6">
-            <label class="casilla casilla--junto-a-campo"><input type="checkbox" name="es_cobro_alquiler" data-cobro{% if f.es_cobro_alquiler.value %} checked{% endif %}> Es un cobro de alquiler</label>
+            {% if not f.incidencia_vinculada %}<label class="casilla casilla--junto-a-campo"><input type="checkbox" name="es_cobro_alquiler" data-cobro{% if f.es_cobro_alquiler.value %} checked{% endif %}> Es un cobro de alquiler</label>{% endif %}
           </div>
           <div class="col-12" data-bloque-contrato{% if not f.es_cobro_alquiler.value %} hidden{% endif %}>
             <div class="campo">

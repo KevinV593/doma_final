@@ -5,6 +5,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
+from django.db.models import Sum
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -12,6 +13,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from comun.archivos import adjunto_del_formulario, descartar_adjunto_pendiente, leer_adjunto, obtener_adjunto_pendiente
+from inventario.models import EstadoIncidencia, Incidencia
 from usuarios.models import Rol
 
 from .consultas import periodo_cerrado, propiedades_con_movimientos, puede_registrar, resumen_del_mes
@@ -57,7 +59,7 @@ def _url(propiedad, mes, **extra):
 def _pagina(request, propiedad, mes, **extra):
     movimientos = list(
         Movimiento.objects.filter(propiedad=propiedad, periodo__mes=mes)
-        .select_related("periodo", "contrato__inquilino", "contrato__administrador_externo", "registrado_por")
+        .select_related("periodo", "contrato__inquilino", "contrato__administrador_externo", "registrado_por", "incidencia")
         .order_by("fecha", "registrado_en")
     )
     for m in movimientos:
@@ -82,6 +84,26 @@ def _pagina(request, propiedad, mes, **extra):
     return render(request, "finanzas/movimientos.html", contexto)
 
 
+def _form_pago_incidencia(propiedad, incidencia_id):
+    """Formulario prellenado con el pago del daño de una incidencia (tipo según quién paga)."""
+    incidencia = get_object_or_404(
+        Incidencia.objects.filter(estado=EstadoIncidencia.ACTIVA).exclude(responsable=""),
+        pk=incidencia_id, propiedad=propiedad,
+    )
+    pagado = incidencia.pagos.aggregate(total=Sum("monto"))["total"] or 0
+    pendiente = (incidencia.monto_danio or 0) - pagado
+    return MovimientoForm(
+        propiedad=propiedad,
+        initial={
+            "incidencia": incidencia.pk,
+            "tipo": MovimientoForm.tipo_de_pago(incidencia),
+            "fecha": timezone.localdate(),
+            "concepto": f"Incidencia del {incidencia.fecha_ocurrencia:%d/%m/%Y}: {incidencia.descripcion}"[:150],
+            "monto": pendiente if pendiente > 0 else None,
+        },
+    )
+
+
 def _fecha_sugerida(mes):
     hoy = timezone.localdate()
     return hoy if primer_dia_del_mes(hoy) == mes else mes
@@ -101,6 +123,9 @@ def movimientos(request):
     extra = {}
     if request.GET.get("nuevo") == "1":
         extra = {"ventana": "movimiento"}
+        if request.GET.get("incidencia", "").isdigit():
+            extra["form_movimiento"] = _form_pago_incidencia(propiedad, request.GET["incidencia"])
+            mes = primer_dia_del_mes(timezone.localdate())
     for clave in ("editar", "eliminar"):
         if request.GET.get(clave, "").isdigit():
             movimiento = get_object_or_404(Movimiento.objects.select_related("periodo"), pk=request.GET[clave], propiedad=propiedad)
@@ -141,6 +166,10 @@ def guardar(request, codigo, movimiento_id=None):
             nuevo.registrado_por = request.user
         if adjunto:
             nuevo.comprobante.save(adjunto["nombre"], leer_adjunto(adjunto), save=False)
+        elif not movimiento and nuevo.incidencia_id and nuevo.incidencia.factura:
+            # Sin comprobante propio, el pago usa la factura de la incidencia.
+            with nuevo.incidencia.factura.open("rb") as factura:
+                nuevo.comprobante.save(factura.name.rsplit("/", 1)[-1], factura, save=False)
         nuevo.save()
     if adjunto:
         descartar_adjunto_pendiente(request, adjunto)

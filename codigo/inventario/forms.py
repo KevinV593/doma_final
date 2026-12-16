@@ -7,7 +7,7 @@ from django.utils import timezone
 
 from comun.archivos import validar_pdf
 
-from .models import Afecta, Bien, EstadoConservacion, Incidencia, Zona
+from .models import Afecta, Bien, EstadoConservacion, Incidencia, Zona, Responsable
 
 
 class ZonaForm(forms.ModelForm):
@@ -119,7 +119,7 @@ class IncidenciaForm(forms.ModelForm):
             "descripcion": "Descripción",
             "afecta": "Afectó a",
             "bien": "Bien afectado",
-            "responsable": "Responsable",
+            "responsable": "¿Quién paga el daño?",
         }
         error_messages = {
             "fecha_ocurrencia": {"required": "Indica la fecha en que ocurrió.", "invalid": "Fecha no válida."},
@@ -144,6 +144,9 @@ class IncidenciaForm(forms.ModelForm):
             f"{b.nombre}{f' · {b.zona.nombre}' if b.zona_id else ''}{' (retirado)' if b.retirado_en else ''}"
         )
         self.fields["afecta"].widget = forms.RadioSelect(choices=Afecta.choices)
+        self.fields["responsable"].required = False
+        self.fields["responsable"].choices = [("", "Por definir"), *Responsable.choices]
+        self.tiene_pagos = bool(self.instance.pk) and self.instance.pagos.exists()
 
     def clean_fecha_ocurrencia(self):
         fecha = self.cleaned_data["fecha_ocurrencia"]
@@ -155,7 +158,10 @@ class IncidenciaForm(forms.ModelForm):
         return self.cleaned_data["descripcion"].strip()
 
     def clean_responsable(self):
-        return " ".join(self.cleaned_data["responsable"].split())
+        responsable = self.cleaned_data["responsable"]
+        if self.tiene_pagos and responsable != self.instance.responsable:
+            raise forms.ValidationError("Ya hay pagos registrados: no se puede cambiar quién paga.")
+        return responsable
 
     def clean_factura_archivo(self):
         archivo = self.cleaned_data.get("factura_archivo")

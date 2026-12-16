@@ -80,6 +80,10 @@ class Movimiento(models.Model):
     # Todos los egresos son operativos (D-5).
     es_cobro_alquiler = models.BooleanField("cobro de alquiler", default=False)
     contrato = models.ForeignKey(Contrato, on_delete=models.PROTECT, null=True, blank=True, related_name="cobros")
+    # Pago del daño de una incidencia: ingreso si paga el inquilino, egreso si paga el propietario.
+    incidencia = models.ForeignKey(
+        "inventario.Incidencia", on_delete=models.PROTECT, null=True, blank=True, related_name="pagos"
+    )
     fecha = models.DateField()
     concepto = models.CharField(max_length=150)
     monto = models.DecimalField("monto (USD)", max_digits=14, decimal_places=2)
@@ -102,6 +106,10 @@ class Movimiento(models.Model):
                 condition=(Q(es_cobro_alquiler=True) & Q(contrato__isnull=False))
                 | (Q(es_cobro_alquiler=False) & Q(contrato__isnull=True)),
                 name="movimiento_cobro_con_contrato",
+            ),
+            models.CheckConstraint(
+                condition=Q(incidencia__isnull=True) | Q(es_cobro_alquiler=False),
+                name="movimiento_pago_de_incidencia_no_es_cobro",
             ),
         ]
 

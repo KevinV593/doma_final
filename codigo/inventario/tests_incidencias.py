@@ -50,12 +50,13 @@ class IncidenciasVistaTests(PruebaBase):
         contrato = crear_contrato(self.prop, self.admin, inicio=date(2026, 2, 1))
         crear_version(contrato, self.admin, numero=2, fecha_efectiva=date(2026, 5, 1))
         self.client.post(self.u("nueva"), self.datos(
-            afecta="bien", bien=str(self.bien.pk), responsable="Juan Pérez", monto_danio="120.50",
+            afecta="bien", bien=str(self.bien.pk), responsable="inquilino", monto_danio="120.50",
             factura_archivo=pdf()))
         incidencia = Incidencia.objects.get()
         self.assertEqual(incidencia.bien, self.bien)
         self.assertEqual(incidencia.version_contrato.numero, 1)
         self.assertEqual(incidencia.monto_danio, Decimal("120.50"))
+        self.assertEqual(incidencia.responsable, "inquilino")
         r = self.client.get(self.u("factura", incidencia.pk))
         self.assertEqual(b"".join(r.streaming_content), b"%PDF-1.4 factura")
         # Al editar la fecha se actualiza la versión (RF-46).
