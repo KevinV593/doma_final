@@ -282,7 +282,7 @@ Las sugerencias por tipo de propiedad (RF-22) son un catálogo fijo de la aplica
 | propiedad_id | sí | FK |
 | titularidad_id | sí | titularidad vigente al registrarlo |
 | modalidad | sí | `renta_fija`, `renta_temporal`, `anticresis` (RF-32) |
-| tipo_contraparte | sí | `inquilino`, `administrador_externo` (RF-32) |
+| tipo_contraparte | sí | `inquilino`, `administrador_externo` (RF-32). No se elige: lo define la modalidad (renta fija y anticresis → `inquilino`; renta temporal → `administrador_externo`) |
 | inquilino_id | condicional | FK a `inquilino`; obligatorio si y solo si `tipo_contraparte = inquilino` (D-9) |
 | administrador_externo_id | condicional | FK a `administrador_externo`; obligatorio si y solo si `tipo_contraparte = administrador_externo` (D-9) |
 | fecha_inicio | sí | |
@@ -381,6 +381,7 @@ Retoman las entidades INQUILINOS y ADMIN_EXTER del ER anterior. En el incremento
 - Ninguna tiene cuenta de acceso (RF-32).
 - Flujo (RF-32): el usuario elige el tipo, escribe el nombre y el sistema sugiere los registros existentes de la tabla de ese tipo. Si elige uno, se reutiliza. Si el nombre normalizado no coincide, se crea en la misma transacción del contrato. «Juan  Pérez» y «juan perez» se toman como la misma persona.
 - En el contrato: `CHECK ((tipo_contraparte = 'inquilino' AND inquilino_id IS NOT NULL AND administrador_externo_id IS NULL) OR (tipo_contraparte = 'administrador_externo' AND administrador_externo_id IS NOT NULL AND inquilino_id IS NULL))`. El porcentaje de comisión solo se permite con administrador externo.
+- En el contrato: `CHECK ((modalidad IN ('renta_fija', 'anticresis') AND tipo_contraparte = 'inquilino') OR (modalidad = 'renta_temporal' AND tipo_contraparte = 'administrador_externo'))`. Se agregó como `NOT VALID` para no romper bases con contratos anteriores; la migración los lista y valida la regla cuando no queda ninguno.
 - Si la misma persona es inquilino en un contrato y administrador externo en otro, queda un registro en cada tabla.
 - **Límite conocido:** dos personas distintas con el mismo nombre se tratarían como una. Si eso llega a ser un problema, se agrega cédula o RUC en el incremento 2.
 - **RF que las justifica:** RF-32 (seleccionar o registrar la contraparte) y RF-53 (identificar al administrador externo). Un texto libre en cada contrato no permite reconocer a la misma contraparte en varios contratos.

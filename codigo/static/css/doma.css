@@ -169,6 +169,12 @@ a.app__enlace:hover { background: var(--doma-fondo-lateral); color: var(--doma-m
 .campo__adorno--fin { right: .75rem; }
 .campo__envoltura--prefijo .campo__control { padding-left: 3.0625rem; }
 .campo__envoltura--sufijo .campo__control { padding-right: 2.5625rem; }
+/* Fechas en día/mes/año: texto con máscara y botón que abre el calendario del navegador. */
+.campo__control--fecha { padding-right: 2.75rem; font-variant-numeric: tabular-nums; }
+.campo__calendario { position: absolute; right: 0; bottom: 0; width: 2.5rem; height: 1px; opacity: 0; border: 0; padding: 0; pointer-events: none; }
+.campo__boton-calendario { position: absolute; top: 50%; right: .375rem; transform: translateY(-50%); display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border: 0; border-radius: .375rem; background: transparent; color: var(--doma-texto-medio); }
+.campo__boton-calendario:hover, .campo__boton-calendario:focus-visible { background: rgba(0, 0, 0, .05); color: inherit; }
+.campo__boton-calendario svg { width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .campo__ayuda { font-size: .75rem; color: var(--doma-texto-medio); }
 .casilla { display: inline-flex; align-items: center; gap: .5rem; font-size: .875rem; cursor: pointer; }
 .casilla input { appearance: none; width: 1.125rem; height: 1.125rem; border: 1px solid var(--doma-borde-campo); border-radius: .5rem; background: #fff; margin: 0; flex-shrink: 0; display: grid; place-content: center; }

@@ -2,10 +2,21 @@
   <label for="{{ campo.id_for_label }}" class="campo__etiqueta">{{ campo.label }}{% if obligatorio %} <span class="campo__obligatorio">*</span>{% endif %}</label>
   <div class="campo__envoltura{% if prefijo %} campo__envoltura--prefijo{% endif %}{% if sufijo %} campo__envoltura--sufijo{% endif %}">
     {% if prefijo %}<span class="campo__adorno campo__adorno--inicio" aria-hidden="true">{{ prefijo }}</span>{% endif %}
+    {% if tipo == "date" %}
+    <input type="text" name="{{ campo.html_name }}" id="{{ campo.id_for_label }}" data-fecha
+           value="{{ campo.value|date:"d/m/Y"|default:campo.value|default_if_none:'' }}" placeholder="dd/mm/aaaa"
+           maxlength="10" inputmode="numeric" autocomplete="off"
+           class="form-control campo__control campo__control--fecha{% if campo.errors %} is-invalid{% endif %}">
+    <input type="date" class="campo__calendario" data-calendario tabindex="-1" aria-hidden="true">
+    <button type="button" class="campo__boton-calendario" data-abrir-calendario aria-label="Elegir {{ campo.label|lower }} en el calendario">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>
+    </button>
+    {% else %}
     <input type="{{ tipo|default:'text' }}" name="{{ campo.html_name }}" id="{{ campo.id_for_label }}"
            value="{% if decimal %}{{ campo.value|default_if_none:''|stringformat:'s' }}{% elif tipo == "date" %}{{ campo.value|date:"Y-m-d"|default:campo.value|default_if_none:'' }}{% else %}{{ campo.value|default_if_none:'' }}{% endif %}" class="form-control campo__control{% if campo.errors %} is-invalid{% endif %}"
            {% if decimal %}inputmode="decimal"{% endif %}{% if marcador %} placeholder="{{ marcador }}"{% endif %}
            {% for nombre, valor in campo.field.widget.attrs.items %} {{ nombre }}="{{ valor }}"{% endfor %}>
+    {% endif %}
     {% if sufijo %}<span class="campo__adorno campo__adorno--fin" aria-hidden="true">{{ sufijo }}</span>{% endif %}
   </div>
   {% for error in campo.errors %}<div class="campo-error">{{ error }}</div>{% endfor %}

@@ -121,14 +121,26 @@
     const finCalculada = document.querySelector("[data-fin-calculada]");
     function calcularFin() {
       const meses = parseInt(plazo.value, 10);
-      if (!inicio.value || !(meses > 0)) { finCalculada.textContent = "Se calcula con el inicio y el plazo"; return; }
-      const [a, m, d] = inicio.value.split("-").map(Number);
+      const iso = window.domaFecha.aIso(inicio.value);
+      if (!iso || !(meses > 0)) { finCalculada.textContent = "Se calcula con el inicio y el plazo"; return; }
+      const [a, m, d] = iso.split("-").map(Number);
       const total = m - 1 + meses;
       const anio = a + Math.floor(total / 12), mes = total % 12;
       const dia = Math.min(d, new Date(anio, mes + 1, 0).getDate());
       finCalculada.textContent = String(dia).padStart(2, "0") + "/" + String(mes + 1).padStart(2, "0") + "/" + anio;
     }
+    // Tipo de contraparte: lo define la modalidad; sugiere las registradas de ese tipo (RF-32).
+    const contraparte = document.getElementById("id_contraparte");
+    const etiqueta = document.querySelector("[data-etiqueta-contraparte]");
+    const tipoFijo = document.querySelector("[data-tipo-contraparte]");
+    function aplicarContraparte() {
+      const externo = modalidad.value === "renta_temporal";
+      contraparte.setAttribute("list", externo ? "lista-administradores" : "lista-inquilinos");
+      etiqueta.firstChild.textContent = (externo ? "Administrador externo" : "Inquilino") + " ";
+      tipoFijo.textContent = modalidad.value ? (externo ? "Administrador externo" : "Inquilino") : "Se define con la modalidad";
+    }
     function aplicarModalidad() {
+      aplicarContraparte();
       const esAnticresis = modalidad.value === "anticresis";
       document.querySelector("[data-anticresis]").hidden = !esAnticresis;
       document.querySelector("[data-fin-libre]").hidden = esAnticresis;
@@ -138,16 +150,6 @@
     inicio.addEventListener("input", calcularFin);
     plazo.addEventListener("input", calcularFin);
     aplicarModalidad();
-    // Tipo de contraparte: sugerencias de las registradas de ese tipo (RF-32).
-    const contraparte = document.getElementById("id_contraparte");
-    const etiqueta = document.querySelector("[data-etiqueta-contraparte]");
-    document.querySelectorAll("[data-tipo-contraparte]").forEach(function (radio) {
-      radio.addEventListener("change", function () {
-        const externo = radio.value === "administrador_externo";
-        contraparte.setAttribute("list", externo ? "lista-administradores" : "lista-inquilinos");
-        etiqueta.firstChild.textContent = (externo ? "Administrador externo" : "Inquilino") + " ";
-      });
-    });
     // Nombre del PDF elegido.
     document.querySelectorAll("[data-archivo-pdf]").forEach(function (entrada) {
       entrada.addEventListener("change", function () {

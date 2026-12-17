@@ -31,10 +31,9 @@ class ContratosVistaBase(PruebaBase):
     def datos(self, **cambios):
         datos = {
             "modalidad": "renta_fija",
-            "tipo_contraparte": "inquilino",
             "contraparte": "  Camila   Valencia ",
-            "fecha_inicio": "2026-08-01",
-            "fecha_fin": "2027-07-31",
+            "fecha_inicio": "01/08/2026",
+            "fecha_fin": "31/07/2027",
             "monto_anticresis": "",
             "plazo_meses": "",
             "entrega": "sin_entrega",
@@ -91,12 +90,33 @@ class RegistrarContratoTests(ContratosVistaBase):
         self.assertEqual(Inquilino.objects.count(), 1)
         self.assertEqual(Contrato.objects.get().inquilino.nombre, "Camila Valencia")
 
-    def test_administrador_externo_se_registra_en_su_tabla(self):
-        self.client.post(self.u("registrar"), self.datos(tipo_contraparte="administrador_externo", contraparte="Gestora Andina"))
+    def test_renta_temporal_va_con_administrador_externo(self):
+        # Aunque llegue otro tipo en la petición, lo define la modalidad.
+        self.client.post(self.u("registrar"), self.datos(modalidad="renta_temporal", tipo_contraparte="inquilino",
+                                                         contraparte="Gestora Andina"))
         contrato = Contrato.objects.get()
         self.assertEqual(contrato.administrador_externo.nombre, "Gestora Andina")
         self.assertIsNone(contrato.inquilino)
         self.assertEqual(AdministradorExterno.objects.count(), 1)
+        self.assertEqual(contrato.tipo_contraparte, "administrador_externo")
+
+    def test_renta_fija_y_anticresis_van_con_inquilino(self):
+        self.client.post(self.u("registrar"), self.datos(tipo_contraparte="administrador_externo"))
+        contrato = Contrato.objects.get()
+        self.assertEqual(contrato.tipo_contraparte, "inquilino")
+        self.assertEqual(contrato.inquilino.nombre, "Camila Valencia")
+
+    def test_formulario_muestra_el_tipo_sin_elegirlo_y_fechas_dia_mes_anio(self):
+        respuesta = self.client.get(self.u("listado") + "?nuevo=1")
+        self.assertNotContains(respuesta, 'name="tipo_contraparte"')
+        self.assertContains(respuesta, "data-tipo-contraparte")
+        self.assertContains(respuesta, 'placeholder="dd/mm/aaaa"')
+        self.assertNotContains(respuesta, 'type="date" name=')
+
+    def test_fecha_no_valida_en_dia_mes_anio(self):
+        respuesta = self.client.post(self.u("registrar"), self.datos(fecha_inicio="31/02/2026"))
+        self.assertContains(respuesta, "Fecha no válida.")
+        self.assertFalse(Contrato.objects.exists())
 
     def test_anticresis_calcula_la_fecha_de_fin(self):
         self.client.post(self.u("registrar"), self.datos(

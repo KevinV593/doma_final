@@ -73,7 +73,7 @@ def _pagina(request, propiedad, **extra):
         "modalidades": Modalidad,
         "inquilinos": Inquilino.objects.order_by("nombre").values_list("nombre", flat=True),
         "administradores": AdministradorExterno.objects.order_by("nombre").values_list("nombre", flat=True),
-        "form_contrato": ContratoForm(propiedad=propiedad, initial={"tipo_contraparte": TipoContraparte.INQUILINO}),
+        "form_contrato": ContratoForm(propiedad=propiedad),
         "contrato_editado": None,
         "form_version": None,
     }

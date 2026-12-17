@@ -34,21 +34,17 @@
               </div>
             </div>
             <div class="col-md-6">
-              <fieldset class="campo">
-                <legend class="campo__etiqueta">Tipo de contraparte <span class="campo__obligatorio">*</span></legend>
-                <div class="opciones" role="radiogroup">
-                  {% for valor, texto in f.tipo_contraparte.field.choices %}
-                  <label class="opcion"><input type="radio" name="tipo_contraparte" value="{{ valor }}" data-tipo-contraparte{% if f.tipo_contraparte.value == valor %} checked{% endif %}><span>{{ texto }}</span></label>
-                  {% endfor %}
-                </div>
-                {% for error in f.tipo_contraparte.errors %}<div class="campo-error">{{ error }}</div>{% endfor %}
-              </fieldset>
+              <div class="campo">
+                <span class="campo__etiqueta">Tipo de contraparte</span>
+                <div class="campo__fijo" data-tipo-contraparte>{% if f.modalidad.value == "renta_temporal" %}Administrador externo{% elif f.modalidad.value == "renta_fija" or f.modalidad.value == "anticresis" %}Inquilino{% else %}Se define con la modalidad{% endif %}</div>
+                <div class="campo__ayuda">Renta fija y anticresis: inquilino. Renta temporal: administrador externo.</div>
+              </div>
             </div>
             <div class="col-12">
               <div class="campo">
-                <label for="id_contraparte" class="campo__etiqueta" data-etiqueta-contraparte>{% if f.tipo_contraparte.value == "administrador_externo" %}Administrador externo{% else %}Inquilino{% endif %} <span class="campo__obligatorio">*</span></label>
+                <label for="id_contraparte" class="campo__etiqueta" data-etiqueta-contraparte>{% if f.modalidad.value == "renta_temporal" %}Administrador externo{% else %}Inquilino{% endif %} <span class="campo__obligatorio">*</span></label>
                 <input type="text" name="contraparte" id="id_contraparte" maxlength="150" autocomplete="off"
-                       list="{% if f.tipo_contraparte.value == 'administrador_externo' %}lista-administradores{% else %}lista-inquilinos{% endif %}"
+                       list="{% if f.modalidad.value == 'renta_temporal' %}lista-administradores{% else %}lista-inquilinos{% endif %}"
                        value="{{ f.contraparte.value|default_if_none:'' }}" placeholder="Busca una registrada o escribe un nombre nuevo"
                        class="form-control campo__control{% if f.contraparte.errors %} is-invalid{% endif %}">
                 <datalist id="lista-inquilinos">{% for n in inquilinos %}<option value="{{ n }}">{% endfor %}</datalist>

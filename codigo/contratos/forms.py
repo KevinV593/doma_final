@@ -3,7 +3,7 @@ from django.db.models import Max
 
 from comun.archivos import validar_pdf
 
-from .models import Entrega, Modalidad, TipoContraparte
+from .models import Entrega, Modalidad, tipo_contraparte_de
 from .servicios import (
     MENSAJE_SUPERPOSICION,
     bienes_actuales,
@@ -61,12 +61,6 @@ class ContratoForm(_FormularioConPdf):
         choices=[("", "Selecciona la modalidad"), *Modalidad.choices],
         error_messages={"required": "Selecciona la modalidad del contrato."},
     )
-    tipo_contraparte = forms.ChoiceField(
-        label="Tipo de contraparte",
-        choices=TipoContraparte.choices,
-        widget=forms.RadioSelect,
-        error_messages={"required": "Elige si la contraparte es un inquilino o un administrador externo."},
-    )
     contraparte = forms.CharField(
         label="Nombre de la contraparte",
         max_length=150,
@@ -92,6 +86,8 @@ class ContratoForm(_FormularioConPdf):
     def clean(self):
         datos = super().clean()
         inicio = datos.get("fecha_inicio")
+        # El tipo de contraparte no se elige: lo define la modalidad.
+        datos["tipo_contraparte"] = tipo_contraparte_de(datos.get("modalidad"))
         if datos.get("modalidad") == Modalidad.ANTICRESIS:
             monto, plazo = datos.get("monto_anticresis"), datos.get("plazo_meses")
             if monto is None and "monto_anticresis" not in self.errors:

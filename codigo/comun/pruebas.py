@@ -73,7 +73,9 @@ def cambiar_titular(propiedad, nuevo, admin, cuando):
 
 
 def crear_contrato(propiedad, admin, inicio=date(2026, 2, 1), fin=None, externo=False,
-                   modalidad=Modalidad.RENTA_FIJA, porcentaje=None, nombre="Juan Pérez", **extra):
+                   modalidad=None, porcentaje=None, nombre="Juan Pérez", **extra):
+    if modalidad is None:
+        modalidad = Modalidad.RENTA_TEMPORAL if externo else Modalidad.RENTA_FIJA
     with transaction.atomic():
         datos = dict(
             propiedad=propiedad,
