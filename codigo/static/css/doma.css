@@ -436,3 +436,10 @@ fieldset.campo legend { float: none; width: auto; margin-bottom: .375rem; }
 .visor-foto__ventana .ventana__cuerpo { overflow: auto; }
 .foto-ampliada { display: flex; align-items: center; justify-content: center; background: var(--doma-fondo-lateral); border-radius: .75rem; padding: .5rem; }
 .foto-ampliada img { max-width: 100%; max-height: 60vh; object-fit: contain; border-radius: .5rem; }
+
+/* Módulo Propietarios: estado de la cuenta. */
+.estado-cuenta { display: inline-block; padding: .3rem .8rem; border-radius: 999px; font-size: .8125rem; font-weight: 600; white-space: nowrap; }
+.estado-cuenta--activo { background: #eef8f0; color: #1e5b2c; }
+.estado-cuenta--pendiente { background: #fff4e0; color: #6b4100; }
+.estado-cuenta--inactivo { background: #f1eff4; color: var(--doma-texto-suave); }
+.campo__control--clave { padding-right: 2.75rem; }

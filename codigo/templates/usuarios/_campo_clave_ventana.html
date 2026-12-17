@@ -1,0 +1,11 @@
+<div class="campo">
+  <label for="{{ campo.id_for_label }}" class="campo__etiqueta">{{ campo.label }} <span class="campo__obligatorio">*</span></label>
+  <div class="campo__envoltura">
+    <input type="password" name="{{ campo.html_name }}" id="{{ campo.id_for_label }}" autocomplete="new-password"
+           class="form-control campo__control campo__control--clave{% if campo.errors %} is-invalid{% endif %}">
+    <button type="button" class="campo__boton-calendario" data-ver-clave="{{ campo.id_for_label }}" aria-label="Mostrar contraseña">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+  </div>
+  {% for error in campo.errors %}<div class="campo-error">{{ error }}</div>{% endfor %}
+</div>

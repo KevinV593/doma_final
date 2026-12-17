@@ -26,6 +26,14 @@
   </a>
 </li>
 {% endif %}
+{% if user.rol == "administrador" %}
+<li>
+  <a class="app__enlace{% if seccion == 'propietarios' %} activo{% endif %}" href="{% url 'propietarios:listado' %}"{% if seccion == 'propietarios' %} aria-current="page"{% endif %}>
+    <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2.1.6 3.5 2.4 3.5 5.2"/></svg>
+    Propietarios
+  </a>
+</li>
+{% endif %}
 <li><span class="app__enlace deshabilitado" title="Disponible en un siguiente paso">
   <svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 16v-4M12 16V8M16 16v-6"/></svg>Reportes</span></li>
 {% endwith %}

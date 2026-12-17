@@ -1,0 +1,1 @@
+{% if u.is_active %}<span class="estado-cuenta estado-cuenta--activo">Activo</span>{% elif not u.last_login %}<span class="estado-cuenta estado-cuenta--pendiente">Pendiente</span>{% else %}<span class="estado-cuenta estado-cuenta--inactivo">Inactivo</span>{% endif %}

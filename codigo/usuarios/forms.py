@@ -45,3 +45,53 @@ class RegistroForm(BaseUserCreationForm):
         if commit:
             usuario.save()
         return usuario
+
+
+from django.contrib.auth.forms import SetPasswordForm
+
+
+class _DatosPropietario:
+    """Normaliza nombres y correo como en el registro público."""
+
+    def clean_first_name(self):
+        return " ".join(self.cleaned_data["first_name"].split())
+
+    def clean_last_name(self):
+        return " ".join(self.cleaned_data["last_name"].split())
+
+    def clean_email(self):
+        correo = self.cleaned_data["email"].strip().lower()
+        otros = Usuario.objects.filter(email__iexact=correo)
+        if self.instance.pk:
+            otros = otros.exclude(pk=self.instance.pk)
+        if otros.exists():
+            raise forms.ValidationError("Ya existe una cuenta con este correo.")
+        return correo
+
+
+class NuevoPropietarioForm(_DatosPropietario, RegistroForm):
+    """Alta de un propietario por el Administrador: la cuenta queda activa de inmediato."""
+
+    def save(self, commit=True):
+        usuario = super().save(commit=False)
+        usuario.is_active = True
+        if commit:
+            usuario.save()
+        return usuario
+
+
+class EditarPropietarioForm(_DatosPropietario, forms.ModelForm):
+    """Nombres, apellidos y correo. La cédula no cambia porque es el usuario de ingreso."""
+
+    class Meta:
+        model = Usuario
+        fields = ("first_name", "last_name", "email")
+        labels = {"first_name": "Nombres", "last_name": "Apellidos", "email": "Correo electrónico"}
+
+
+class NuevaClaveForm(SetPasswordForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["new_password1"].label = "Nueva contraseña"
+        self.fields["new_password1"].help_text = ""
+        self.fields["new_password2"].label = "Confirmar contraseña"

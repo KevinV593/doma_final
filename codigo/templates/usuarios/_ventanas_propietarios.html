@@ -1,0 +1,153 @@
+{% comment %}Ventanas del módulo Propietarios: alta, edición, nueva contraseña y activar o desactivar.{% endcomment %}
+{% with cerrar='<button type="button" class="ventana__cerrar" data-bs-dismiss="modal" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' %}
+
+<div class="modal fade ventana" id="ventana-nuevo" tabindex="-1" aria-labelledby="ventana-nuevo-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable ventana__dialogo--media">
+    <form method="post" action="{% url 'propietarios:nuevo' %}" class="modal-content ventana__contenido" novalidate>
+      {% csrf_token %}<input type="hidden" name="query" value="{{ query }}">
+      <div class="ventana__cabecera">
+        <div class="d-flex align-items-center gap-3">
+          <span class="ventana__icono" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 20c0-3.5 3-6 7-6s7 2.5 7 6M19 8v6M16 11h6"/></svg></span>
+          <div>
+            <h2 class="ventana__titulo" id="ventana-nuevo-titulo">Nuevo propietario</h2>
+            <p class="ventana__subtitulo">La cuenta queda activa: podrá ingresar con su cédula y esta contraseña.</p>
+          </div>
+        </div>
+        {{ cerrar|safe }}
+      </div>
+      <div class="modal-body ventana__cuerpo">
+        {% with f=form_nuevo %}
+        <div class="row g-3">
+          <div class="col-md-6">{% include "propiedades/_campo.html" with campo=f.cedula obligatorio=True marcador="10 dígitos" %}</div>
+          <div class="col-md-6">{% include "propiedades/_campo.html" with campo=f.email obligatorio=True tipo="email" %}</div>
+          <div class="col-md-6">{% include "propiedades/_campo.html" with campo=f.first_name obligatorio=True %}</div>
+          <div class="col-md-6">{% include "propiedades/_campo.html" with campo=f.last_name obligatorio=True %}</div>
+          <div class="col-md-6">{% include "usuarios/_campo_clave_ventana.html" with campo=f.password1 %}</div>
+          <div class="col-md-6">{% include "usuarios/_campo_clave_ventana.html" with campo=f.password2 %}</div>
+        </div>
+        <p class="campo__ayuda mt-3 mb-0">Comparte la contraseña con el propietario de forma segura.</p>
+        {% endwith %}
+      </div>
+      <div class="ventana__pie">
+        <button type="button" class="btn btn-doma-secundario" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-primary btn-doma">Registrar propietario</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if ventana == "editar" %}
+<div class="modal fade ventana" id="ventana-editar" tabindex="-1" aria-labelledby="ventana-editar-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered ventana__dialogo--media">
+    <form method="post" action="{% url 'propietarios:editar' elegido.pk %}" class="modal-content ventana__contenido" novalidate>
+      {% csrf_token %}<input type="hidden" name="query" value="{{ query }}">
+      <div class="ventana__cabecera">
+        <div class="d-flex align-items-center gap-3">
+          <span class="ventana__icono" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg></span>
+          <div>
+            <h2 class="ventana__titulo" id="ventana-editar-titulo">Editar propietario</h2>
+            <p class="ventana__subtitulo">{{ elegido.get_full_name }}</p>
+          </div>
+        </div>
+        {{ cerrar|safe }}
+      </div>
+      <div class="modal-body ventana__cuerpo">
+        {% with f=form_editar %}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="campo">
+              <span class="campo__etiqueta">Cédula</span>
+              <div class="campo__fijo">{{ elegido.cedula }}</div>
+              <div class="campo__ayuda">No cambia: es su usuario para ingresar.</div>
+            </div>
+          </div>
+          <div class="col-md-6">{% include "propiedades/_campo.html" with campo=f.email obligatorio=True tipo="email" %}</div>
+          <div class="col-md-6">{% include "propiedades/_campo.html" with campo=f.first_name obligatorio=True %}</div>
+          <div class="col-md-6">{% include "propiedades/_campo.html" with campo=f.last_name obligatorio=True %}</div>
+        </div>
+        {% endwith %}
+      </div>
+      <div class="ventana__pie">
+        <button type="button" class="btn btn-doma-secundario" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-primary btn-doma">Guardar cambios</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+{% if ventana == "clave" %}
+<div class="modal fade ventana" id="ventana-clave" tabindex="-1" aria-labelledby="ventana-clave-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered ventana__dialogo--media">
+    <form method="post" action="{% url 'propietarios:clave' elegido.pk %}" class="modal-content ventana__contenido" novalidate>
+      {% csrf_token %}<input type="hidden" name="query" value="{{ query }}">
+      <div class="ventana__cabecera">
+        <div class="d-flex align-items-center gap-3">
+          <span class="ventana__icono" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+          <div>
+            <h2 class="ventana__titulo" id="ventana-clave-titulo">Asignar nueva contraseña</h2>
+            <p class="ventana__subtitulo">{{ elegido.get_full_name }} · cédula {{ elegido.cedula }}</p>
+          </div>
+        </div>
+        {{ cerrar|safe }}
+      </div>
+      <div class="modal-body ventana__cuerpo">
+        <div class="row g-3">
+          <div class="col-md-6">{% include "usuarios/_campo_clave_ventana.html" with campo=form_clave.new_password1 %}</div>
+          <div class="col-md-6">{% include "usuarios/_campo_clave_ventana.html" with campo=form_clave.new_password2 %}</div>
+        </div>
+        <p class="campo__ayuda mt-3 mb-0">La contraseña anterior deja de funcionar. Compártela con el propietario de forma segura.</p>
+      </div>
+      <div class="ventana__pie">
+        <button type="button" class="btn btn-doma-secundario" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-primary btn-doma">Guardar contraseña</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+{% if ventana == "activar" or ventana == "desactivar" %}
+<div class="modal fade ventana" id="ventana-{{ ventana }}" tabindex="-1" aria-labelledby="ventana-estado-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered ventana__dialogo--media">
+    <form method="post" action="{% if ventana == 'activar' %}{% url 'propietarios:activar' elegido.pk %}{% else %}{% url 'propietarios:desactivar' elegido.pk %}{% endif %}" class="modal-content ventana__contenido">
+      {% csrf_token %}<input type="hidden" name="query" value="{{ query }}">
+      <div class="ventana__cabecera">
+        <div class="d-flex align-items-center gap-3">
+          {% if ventana == "activar" %}
+          <span class="ventana__icono" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 20c0-3.5 3-6 7-6s7 2.5 7 6M16 12l2 2 4-4"/></svg></span>
+          {% else %}
+          <span class="ventana__icono ventana__icono--peligro" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 20c0-3.5 3-6 7-6s7 2.5 7 6M16 11h6"/></svg></span>
+          {% endif %}
+          <div>
+            <h2 class="ventana__titulo" id="ventana-estado-titulo">{% if ventana == "activar" %}Activar cuenta{% else %}Desactivar cuenta{% endif %}</h2>
+            <p class="ventana__subtitulo">{% if ventana == "activar" %}Podrá ingresar al sistema con su cédula.{% else %}Ya no podrá ingresar al sistema hasta que la vuelvas a activar.{% endif %}</p>
+          </div>
+        </div>
+        {{ cerrar|safe }}
+      </div>
+      <div class="modal-body ventana__cuerpo">
+        <div class="cuadro-datos">
+          <dl class="cuadro-datos__fila border-0 m-0 p-0">
+            <div><dt>Propietario</dt><dd>{{ elegido.get_full_name }}</dd></div>
+            <div><dt>Cédula</dt><dd>{{ elegido.cedula }}</dd></div>
+            <div><dt>Correo</dt><dd>{{ elegido.email }}</dd></div>
+          </dl>
+        </div>
+        {% if ventana == "desactivar" and elegido.num_propiedades %}
+        <p class="mb-0 small">Tiene {{ elegido.num_propiedades }} propiedad{{ elegido.num_propiedades|pluralize:"es" }} a su nombre. Seguirán registradas con su historial; solo deja de poder ingresar.</p>
+        {% endif %}
+      </div>
+      <div class="ventana__pie">
+        <button type="button" class="btn btn-doma-secundario" data-bs-dismiss="modal">Cancelar</button>
+        {% if ventana == "activar" %}
+        <button type="submit" class="btn btn-primary btn-doma">Activar cuenta</button>
+        {% else %}
+        <button type="submit" class="btn btn-doma btn-doma-peligro-lleno">Desactivar cuenta</button>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endwith %}
