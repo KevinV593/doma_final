@@ -165,3 +165,18 @@ O conecta pgAdmin a `localhost`, puerto de `.env`, con el usuario y la contrase�
 
 Las reglas que dependen del usuario conectado (qué rol puede hacer qué, y que el Propietario solo vea sus
 propiedades) se harán en la aplicación, junto con las pantallas.
+
+## Datos de demostración
+
+Con la base migrada y un Administrador creado (`python manage.py createsuperuser`):
+
+```
+python manage.py cargar_demo
+```
+
+Crea 4 propietarios (más uno pendiente de activar), 2 administradores externos y 10 propiedades con distintos
+escenarios: renta fija, renta temporal con comisiones liquidadas y meses cerrados, anticresis, contrato terminado
+antes de tiempo, renovación con entrega de bienes, incidencias pagadas por el inquilino y por el propietario,
+incidencia anulada, bien retirado, contrato programado, propiedad dada de baja y cambio de titular.
+Al terminar muestra las cédulas y la contraseña de las cuentas de demostración. Si los datos ya existen, no hace
+nada. Las fechas son de 2026; para empezar de cero, recrea la base de Docker.
