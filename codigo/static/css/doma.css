@@ -385,6 +385,8 @@ fieldset.campo legend { float: none; width: auto; margin-bottom: .375rem; }
 .selector-periodo select { flex: 1 1 15rem; }
 
 .selector-periodo input { width: 11rem; }
+.selector-periodo .selector-periodo__mes { flex: 0 0 9.5rem; }
+.selector-periodo .selector-periodo__anio { flex: 0 0 6.5rem; }
 .resumen-mes { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
 .resumen-mes article { background: #fff; border: 1px solid var(--doma-borde); border-radius: 1rem; padding: 1rem 1.25rem; display: flex; flex-direction: column; gap: .25rem; }
 .resumen-mes span { font-size: .8125rem; color: var(--doma-texto-medio); }

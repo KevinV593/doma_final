@@ -1,0 +1,18 @@
+{% comment %}Mes y año en español: dos listas en vez del selector del navegador, que depende de su idioma.{% endcomment %}
+<input type="hidden" name="mes" value="{{ mes|date:'Y-m' }}" data-mes-valor>
+<label class="visually-hidden" for="selector-mes">Mes</label>
+<select name="mes_m" id="selector-mes" class="form-select campo__control selector-periodo__mes" data-mes-parte>
+  {% for numero, nombre in meses_opciones %}<option value="{{ numero|stringformat:'02d' }}"{% if numero == mes.month %} selected{% endif %}>{{ nombre|capfirst }}</option>{% endfor %}
+</select>
+<label class="visually-hidden" for="selector-anio">Año</label>
+<select name="mes_a" id="selector-anio" class="form-select campo__control selector-periodo__anio" data-mes-parte>
+  {% for anio in anios_opciones %}<option value="{{ anio }}"{% if anio == mes.year %} selected{% endif %}>{{ anio }}</option>{% endfor %}
+</select>
+<script>
+  document.querySelectorAll("[data-mes-parte]").forEach(function (lista) {
+    lista.addEventListener("change", function () {
+      document.querySelector("[data-mes-valor]").value =
+        document.getElementById("selector-anio").value + "-" + document.getElementById("selector-mes").value;
+    });
+  });
+</script>

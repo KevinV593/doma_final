@@ -12,8 +12,7 @@
     <select name="propiedad" id="selector-propiedad" class="form-select campo__control">
       {% for p in propiedades %}<option value="{{ p.codigo }}"{% if p == propiedad %} selected{% endif %}>{{ p.codigo }}{% if p.identificador_unidad %} · {{ p.identificador_unidad }}{% endif %} · {{ p.direccion|truncatechars:28 }}</option>{% endfor %}
     </select>
-    <label class="visually-hidden" for="selector-mes">Mes</label>
-    <input type="month" name="mes" id="selector-mes" value="{{ mes|date:'Y-m' }}" class="form-control campo__control">
+    {% include "finanzas/_selector_mes.html" %}
   </form>
   {% endif %}
 </div>

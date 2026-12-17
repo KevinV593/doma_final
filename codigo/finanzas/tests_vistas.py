@@ -150,3 +150,31 @@ class MovimientosVistaTests(PruebaBase):
         self.assertEqual(self.client.get(self.lista()).status_code, 404)
         otra = crear_propiedad(self.admin, self.duenio)
         self.assertEqual(self.client.post(reverse("finanzas:nuevo", args=[otra.codigo]), self.datos()).status_code, 404)
+
+
+class SelectorDeMesTests(PruebaBase):
+    def setUp(self):
+        super().setUp()
+        from comun.pruebas import crear_propiedad, crear_usuario
+        from usuarios.models import Rol
+        self.admin = crear_usuario(Rol.ADMINISTRADOR)
+        self.prop = crear_propiedad(self.admin, crear_usuario())
+        self.client.force_login(self.admin)
+
+    def test_mes_en_espanol_y_lectura_sin_javascript(self):
+        from django.urls import reverse
+        r = self.client.get(reverse("finanzas:movimientos"), {"propiedad": self.prop.codigo, "mes": "2026-08"})
+        self.assertContains(r, '<option value="08" selected>Agosto</option>', html=True)
+        self.assertNotContains(r, 'type="month"')
+        r = self.client.get(reverse("finanzas:movimientos"), {"propiedad": self.prop.codigo, "mes_a": "2026", "mes_m": "03"})
+        self.assertEqual(r.context["mes"].month, 3)
+
+    def test_mes_cerrado_sin_boton_registrar(self):
+        from datetime import date
+        from django.urls import reverse
+        from finanzas.comisiones import cerrar_periodo
+        cerrar_periodo(self.prop, date(2026, 3, 1), self.admin)
+        r = self.client.get(reverse("finanzas:movimientos"), {"propiedad": self.prop.codigo, "mes": "2026-03"})
+        self.assertNotContains(r, 'data-bs-target="#ventana-movimiento"')
+        r = self.client.get(reverse("finanzas:movimientos"), {"propiedad": self.prop.codigo, "mes": "2026-04"})
+        self.assertContains(r, 'data-bs-target="#ventana-movimiento"')
