@@ -19,8 +19,7 @@
     <select name="propiedad" id="selector-propiedad" class="form-select campo__control">
       {% for p in propiedades %}<option value="{{ p.codigo }}"{% if p == propiedad %} selected{% endif %}>{{ p.codigo }}{% if p.identificador_unidad %} · {{ p.identificador_unidad }}{% endif %} · {{ p.direccion|truncatechars:28 }}{% if p.estado == "baja" %} (baja){% endif %}</option>{% endfor %}
     </select>
-    <label class="visually-hidden" for="selector-mes">Mes</label>
-    <input type="month" name="mes" id="selector-mes" value="{{ mes|date:'Y-m' }}" class="form-control campo__control">
+    {% include "finanzas/_selector_mes.html" %}
     <noscript><button type="submit" class="btn btn-doma-secundario">Ver</button></noscript>
   </form>
   {% endif %}
@@ -56,7 +55,7 @@
       Cerrar mes
     </button>
     {% endif %}
-    {% if puede_registrar %}
+    {% if puede_registrar and not cerrado %}
     <button type="button" class="btn btn-primary btn-doma" data-bs-toggle="modal" data-bs-target="#ventana-movimiento">
       <svg viewBox="0 0 24 24" aria-hidden="true" class="btn-doma__icono"><path d="M12 5v14M5 12h14"/></svg>
       Registrar movimiento

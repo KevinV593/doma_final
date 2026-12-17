@@ -24,6 +24,22 @@ MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto
          "noviembre", "diciembre"]
 
 
+def opciones_de_mes(mes):
+    """Listas del selector de mes y año en español."""
+    hoy = timezone.localdate()
+    return {
+        "meses_opciones": list(enumerate(MESES, 1)),
+        "anios_opciones": list(range(min(2020, mes.year), max(hoy.year, mes.year) + 2)),
+    }
+
+
+def leer_mes_de_consulta(get):
+    """El mes llega como «mes=AAAA-MM» o, sin JavaScript, como las dos listas mes_a y mes_m."""
+    if get.get("mes_a") and get.get("mes_m"):
+        return _leer_mes(f"{get['mes_a']}-{get['mes_m']}")
+    return _leer_mes(get.get("mes"))
+
+
 def _leer_mes(texto):
     try:
         anio, mes = (int(p) for p in (texto or "").split("-"))
@@ -70,6 +86,7 @@ def _pagina(request, propiedad, mes, **extra):
         "propiedad": propiedad,
         "mes": mes,
         "mes_texto": f"{MESES[mes.month - 1]} de {mes.year}",
+        **opciones_de_mes(mes),
         "movimientos": movimientos,
         "resumen": resumen_del_mes(propiedad, mes),
         "cerrado": cerrado,
@@ -117,7 +134,7 @@ def movimientos(request):
     propiedades = propiedades_con_movimientos(request.user).order_by("codigo")
     codigo = request.GET.get("propiedad")
     propiedad = get_object_or_404(propiedades, codigo=codigo) if codigo else propiedades.first()
-    mes = _leer_mes(request.GET.get("mes"))
+    mes = leer_mes_de_consulta(request.GET)
     if propiedad is None:
         return render(request, "finanzas/movimientos.html", {"propiedad": None, "mes": mes})
     extra = {}

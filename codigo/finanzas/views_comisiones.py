@@ -15,7 +15,7 @@ from usuarios.models import Rol
 from .comisiones import calcular, cerrar_periodo, contratos_con_administrador, guardar_liquidacion
 from .consultas import periodo_cerrado
 from .models import LiquidacionComision
-from .views import MESES, _leer_mes
+from .views import MESES, _leer_mes, leer_mes_de_consulta, opciones_de_mes
 
 ROLES_CONSULTA = (Rol.ADMINISTRADOR, Rol.CONTADOR)
 
@@ -49,9 +49,9 @@ def comisiones(request):
     """Porcentaje por contrato con administrador externo y cálculo del mes (RF-53, RF-54)."""
     _exigir(request.user, ROLES_CONSULTA)
     propiedades, propiedad = _propiedad(request)
-    mes = _leer_mes(request.GET.get("mes"))
+    mes = leer_mes_de_consulta(request.GET)
     contexto = {"propiedades": propiedades, "propiedad": propiedad, "mes": mes,
-                "mes_texto": f"{MESES[mes.month - 1]} de {mes.year}"}
+                "mes_texto": f"{MESES[mes.month - 1]} de {mes.year}", **opciones_de_mes(mes)}
     if propiedad is None:
         return render(request, "finanzas/comisiones.html", contexto)
     es_admin = request.user.rol == Rol.ADMINISTRADOR
