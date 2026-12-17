@@ -1,0 +1,64 @@
+{% extends "comun/app_base.html" %}
+{% block titulo %}Contratos{% endblock %}
+{% block pagina %}
+<div class="mb-4">
+  <h1 class="pagina__titulo">Contratos</h1>
+  <p class="pagina__subtitulo mb-0">{% if es_admin %}Contratos de todas las propiedades.{% else %}Contratos de tus propiedades.{% endif %} Para registrar, renovar o terminar uno, entra a la propiedad.</p>
+</div>
+
+<form method="get" class="barra-filtros">
+  <input type="hidden" name="estado" value="{{ filtro }}">
+  <div class="barra-filtros__buscar">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+    <input type="search" name="buscar" value="{{ buscar }}" class="form-control" placeholder="Buscar por código, dirección o contraparte…" aria-label="Buscar">
+  </div>
+  <select name="modalidad" class="form-select" aria-label="Modalidad" onchange="this.form.submit()">
+    <option value="">Todas las modalidades</option>
+    {% for valor, texto in modalidades %}<option value="{{ valor }}"{% if modalidad == valor %} selected{% endif %}>{{ texto }}</option>{% endfor %}
+  </select>
+  <noscript><button type="submit" class="btn btn-outline-primary">Filtrar</button></noscript>
+</form>
+
+<div class="chips-estado mb-4" role="group" aria-label="Estado del contrato">
+  {% for valor, texto in filtros %}
+  <a href="?estado={{ valor }}{% if modalidad %}&modalidad={{ modalidad }}{% endif %}{% if buscar %}&buscar={{ buscar|urlencode }}{% endif %}" class="chip{% if filtro == valor %} activo{% endif %}">{{ texto }}</a>
+  {% endfor %}
+</div>
+
+{% if not pagina.object_list %}
+  <div class="vacio text-center"><p class="fw-semibold mb-0">No hay contratos con estos filtros.</p></div>
+{% else %}
+  <div class="tabla-propiedades">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr>
+            <th scope="col">Propiedad</th>
+            <th scope="col">Contraparte</th>
+            <th scope="col">Modalidad</th>
+            <th scope="col">Vigencia</th>
+            <th scope="col">Estado</th>
+            <th scope="col" class="text-end">Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in pagina %}
+          <tr>
+            <td>
+              <span class="fw-semibold">{{ c.propiedad.codigo }}</span>
+              <span class="d-block text-secondary small">{{ c.propiedad.direccion }}{% if c.propiedad.identificador_unidad %} · {{ c.propiedad.identificador_unidad }}{% endif %}</span>
+            </td>
+            <td>{{ c.contraparte }}<span class="d-block text-secondary small">{{ c.get_tipo_contraparte_display }}</span></td>
+            <td>{{ c.get_modalidad_display }}{% if c.porcentaje_comision %}<span class="d-block text-secondary small">Comisión {{ c.porcentaje_comision|floatformat:"-2" }} %</span>{% endif %}</td>
+            <td class="text-nowrap">{{ c.fecha_inicio|date:"d/m/Y" }} – {% if c.fecha_fin %}{{ c.fecha_fin|date:"d/m/Y" }}{% else %}sin vencimiento{% endif %}</td>
+            <td><span class="estado-contrato estado-contrato--{{ c.estado }}">{{ c.estado_texto }}</span></td>
+            <td class="text-end text-nowrap"><a href="{% url 'contratos:listado' c.propiedad.codigo %}" class="enlace-detalle">Ver contratos</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endif %}
+{% include "comun/_paginacion.html" %}
+{% endblock %}

@@ -281,7 +281,7 @@ a.app__enlace:hover { background: var(--doma-fondo-lateral); color: var(--doma-m
 .aviso--info { background: var(--doma-fondo-lateral); color: var(--doma-texto); padding-right: 1rem; }
 
 /* Inventario (maqueta PANT-05 · Bienes por zona) */
-.estado-inventario { display: inline-block; padding: .15rem .65rem; border-radius: 999px; font-size: .8rem; font-weight: 500; }
+.estado-inventario { display: inline-block; white-space: nowrap; padding: .15rem .65rem; border-radius: 999px; font-size: .8rem; font-weight: 500; }
 .estado-inventario--pendiente_revision { background: #fff4e0; color: #8a5300; }
 .estado-inventario--sin_bienes { background: #f1eff4; color: var(--doma-texto-medio); }
 .estado-inventario--con_bienes { background: var(--doma-morado-claro); color: var(--doma-morado); }
