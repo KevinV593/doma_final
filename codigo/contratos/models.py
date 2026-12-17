@@ -158,12 +158,13 @@ class Contrato(models.Model):
                 name="contrato_datos_de_anticresis",
             ),
             models.CheckConstraint(
-                condition=Q(porcentaje_comision__isnull=True)
-                | (
-                    Q(tipo_contraparte=TipoContraparte.ADMINISTRADOR_EXTERNO)
+                condition=(
+                    Q(modalidad=Modalidad.RENTA_TEMPORAL)
+                    & Q(porcentaje_comision__isnull=False)
                     & Q(porcentaje_comision__in=PORCENTAJES_COMISION)
-                ),
-                name="contrato_porcentaje_solo_admin_externo",
+                )
+                | (~Q(modalidad=Modalidad.RENTA_TEMPORAL) & Q(porcentaje_comision__isnull=True)),
+                name="contrato_comision_segun_modalidad",
             ),
             models.CheckConstraint(
                 condition=(Q(terminado_en__isnull=True) & Q(terminado_por__isnull=True))

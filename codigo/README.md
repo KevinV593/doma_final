@@ -117,7 +117,7 @@ Abre PowerShell en esta carpeta (`codigo`).
    ```
 
    - Pantalla de acceso: http://127.0.0.1:8000/iniciar-sesion/
-   - Panel para revisar las tablas y activar cuentas: http://127.0.0.1:8000/admin/
+   - Panel técnico de Django (solo superusuario): http://127.0.0.1:8000/admin/. Las cuentas de propietarios se activan desde el módulo «Propietarios» del sistema.
 
 ## Acceso y registro
 

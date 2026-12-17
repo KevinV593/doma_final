@@ -65,7 +65,7 @@
       <div class="contrato__cabecera">
         <div class="min-w-0">
           <p class="contrato__titulo">{{ c.contraparte }} <span class="contrato__tipo">· {{ c.get_tipo_contraparte_display }}</span></p>
-          <p class="contrato__datos">{{ c.get_modalidad_display }} · {{ c.fecha_inicio|date:"d/m/Y" }} – {% if c.fecha_fin %}{{ c.fecha_fin|date:"d/m/Y" }}{% else %}sin vencimiento{% endif %}{% if c.terminado_en %} · terminado por {{ c.terminado_por.get_full_name }} el {{ c.terminado_en|date:"d/m/Y" }}{% endif %}</p>
+          <p class="contrato__datos">{{ c.get_modalidad_display }}{% if c.porcentaje_comision %} · comisión {{ c.porcentaje_comision|floatformat:"-2" }} %{% endif %} · {{ c.fecha_inicio|date:"d/m/Y" }} – {% if c.fecha_fin %}{{ c.fecha_fin|date:"d/m/Y" }}{% else %}sin vencimiento{% endif %}{% if c.terminado_en %} · terminado por {{ c.terminado_por.get_full_name }} el {{ c.terminado_en|date:"d/m/Y" }}{% endif %}</p>
         </div>
         <div class="d-flex align-items-center gap-2">
           <span class="estado-contrato estado-contrato--{{ c.estado }}">{{ c.estado_texto }}</span>
@@ -138,6 +138,7 @@
       contraparte.setAttribute("list", externo ? "lista-administradores" : "lista-inquilinos");
       etiqueta.firstChild.textContent = (externo ? "Administrador externo" : "Inquilino") + " ";
       tipoFijo.textContent = modalidad.value ? (externo ? "Administrador externo" : "Inquilino") : "Se define con la modalidad";
+      document.querySelector("[data-comision]").hidden = !externo;
     }
     function aplicarModalidad() {
       aplicarContraparte();

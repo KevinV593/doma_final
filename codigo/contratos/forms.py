@@ -3,7 +3,7 @@ from django.db.models import Max
 
 from comun.archivos import validar_pdf
 
-from .models import Entrega, Modalidad, tipo_contraparte_de
+from .models import PORCENTAJES_COMISION, Entrega, Modalidad, tipo_contraparte_de
 from .servicios import (
     MENSAJE_SUPERPOSICION,
     bienes_actuales,
@@ -61,6 +61,11 @@ class ContratoForm(_FormularioConPdf):
         choices=[("", "Selecciona la modalidad"), *Modalidad.choices],
         error_messages={"required": "Selecciona la modalidad del contrato."},
     )
+    porcentaje_comision = forms.TypedChoiceField(
+        label="Comisión del administrador externo", required=False, coerce=int, empty_value=None,
+        choices=[(p, f"{p} %") for p in PORCENTAJES_COMISION], widget=forms.RadioSelect,
+        error_messages={"invalid_choice": "Elige 20 %%, 25 %% o 30 %%."},
+    )
     contraparte = forms.CharField(
         label="Nombre de la contraparte",
         max_length=150,
@@ -88,6 +93,12 @@ class ContratoForm(_FormularioConPdf):
         inicio = datos.get("fecha_inicio")
         # El tipo de contraparte no se elige: lo define la modalidad.
         datos["tipo_contraparte"] = tipo_contraparte_de(datos.get("modalidad"))
+        # La comisión solo existe en renta temporal (administrador externo) y ahí es obligatoria.
+        if datos.get("modalidad") == Modalidad.RENTA_TEMPORAL:
+            if datos.get("porcentaje_comision") is None and "porcentaje_comision" not in self.errors:
+                self.add_error("porcentaje_comision", "Elige la comisión del administrador externo: 20 %, 25 % o 30 %.")
+        else:
+            datos["porcentaje_comision"] = None
         if datos.get("modalidad") == Modalidad.ANTICRESIS:
             monto, plazo = datos.get("monto_anticresis"), datos.get("plazo_meses")
             if monto is None and "monto_anticresis" not in self.errors:

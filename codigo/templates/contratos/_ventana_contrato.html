@@ -53,6 +53,18 @@
                 <div class="campo__ayuda">Si el nombre no coincide con uno registrado del mismo tipo, se registra sin cuenta de acceso.</div>
               </div>
             </div>
+            <div class="col-12" data-comision{% if f.modalidad.value != "renta_temporal" %} hidden{% endif %}>
+              <fieldset class="campo">
+                <legend class="campo__etiqueta">Comisión del administrador externo <span class="campo__obligatorio">*</span></legend>
+                <div class="opciones" role="radiogroup">
+                  {% for valor, texto in f.porcentaje_comision.field.choices %}
+                  <label class="opcion"><input type="radio" name="porcentaje_comision" value="{{ valor }}"{% if f.porcentaje_comision.value|stringformat:"s" == valor|stringformat:"s" %} checked{% endif %}><span>{{ texto }}</span></label>
+                  {% endfor %}
+                </div>
+                {% for error in f.porcentaje_comision.errors %}<div class="campo-error">{{ error }}</div>{% endfor %}
+                <div class="campo__ayuda">Se aplica sobre los cobros de alquiler de cada mes. Puedes ajustarla después en Comisiones.</div>
+              </fieldset>
+            </div>
             <div class="col-md-6">{% include "propiedades/_campo.html" with campo=f.fecha_inicio obligatorio=True tipo="date" %}</div>
             <div class="col-md-6" data-fin-libre{% if f.modalidad.value == "anticresis" %} hidden{% endif %}>
               {% include "propiedades/_campo.html" with campo=f.fecha_fin tipo="date" ayuda="Solo si el contrato establece un vencimiento." %}

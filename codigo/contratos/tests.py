@@ -65,6 +65,15 @@ class ContratoTests(PruebaBase):
                            monto_anticresis=Decimal("10000"), plazo_meses=12, fin=date(2027, 2, 1))
         crear_contrato(self.propiedad, self.admin, externo=True, modalidad=Modalidad.RENTA_TEMPORAL)
 
+    def test_comision_segun_modalidad(self):
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Contrato.objects.create(propiedad=self.propiedad, titularidad=self.propiedad.titularidad_vigente,
+                                    modalidad=Modalidad.RENTA_TEMPORAL, tipo_contraparte=TipoContraparte.ADMINISTRADOR_EXTERNO,
+                                    administrador_externo=AdministradorExterno.obtener_o_crear("Gestora")[0],
+                                    fecha_inicio=date(2026, 2, 1), registrado_por=self.admin)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            crear_contrato(self.propiedad, self.admin, porcentaje_comision=Decimal("20"))
+
     def test_porcentaje_solo_con_administrador_externo_y_valores_permitidos(self):
         with self.assertRaises(IntegrityError), transaction.atomic():
             crear_contrato(self.propiedad, self.admin, porcentaje_comision=Decimal("20"))
