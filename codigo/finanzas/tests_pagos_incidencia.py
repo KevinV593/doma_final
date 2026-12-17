@@ -79,7 +79,7 @@ class PagoIncidenciaTests(PruebaBase):
         url = f"{reverse('finanzas:movimientos')}?propiedad={self.prop.codigo}&nuevo=1&incidencia={incidencia.pk}"
         r = self.client.get(url)
         self.assertContains(r, "se registra como <strong>egreso</strong>")
-        self.assertContains(r, f'value="{timezone.localdate():%Y-%m-%d}"')  # el campo de fecha llega lleno
+        self.assertContains(r, f'value="{timezone.localdate():%d/%m/%Y}"')  # el campo de fecha llega lleno
         self.assertEqual(r.context["form_movimiento"]["monto"].value(), Decimal("200"))
         hoy = timezone.localdate()
         r = self.client.post(reverse("finanzas:nuevo", args=[self.prop.codigo]), {

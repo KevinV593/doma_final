@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titulo %}Doma{% endblock %} · Gestión inmobiliaria</title>
   <link rel="stylesheet" href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}">
-  <link rel="stylesheet" href="{% static 'css/doma.css' %}?v=2026-12-16b">
+  <link rel="stylesheet" href="{% static 'css/doma.css' %}?v=2026-12-17">
 </head>
 <body>
   {% block contenido %}{% endblock %}
   <script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+  <script src="{% static 'js/fechas.js' %}?v=2026-12-17"></script>
   <script>
     document.querySelectorAll("[data-ver-clave]").forEach(function (boton) {
       boton.addEventListener("click", function () {

@@ -52,8 +52,18 @@ class ContratoTests(PruebaBase):
         inquilino = Inquilino.obtener_o_crear("Pedro")[0]
         with self.assertRaises(IntegrityError), transaction.atomic():
             Contrato.objects.create(propiedad=self.propiedad, titularidad=self.propiedad.titularidad_vigente,
-                                    modalidad=Modalidad.RENTA_FIJA, tipo_contraparte=TipoContraparte.ADMINISTRADOR_EXTERNO,
+                                    modalidad=Modalidad.RENTA_TEMPORAL, tipo_contraparte=TipoContraparte.ADMINISTRADOR_EXTERNO,
                                     inquilino=inquilino, fecha_inicio=date(2026, 2, 1), registrado_por=self.admin)
+
+    def test_contraparte_segun_modalidad(self):
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            crear_contrato(self.propiedad, self.admin, modalidad=Modalidad.RENTA_TEMPORAL)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            crear_contrato(self.propiedad, self.admin, externo=True, modalidad=Modalidad.RENTA_FIJA)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            crear_contrato(self.propiedad, self.admin, externo=True, modalidad=Modalidad.ANTICRESIS,
+                           monto_anticresis=Decimal("10000"), plazo_meses=12, fin=date(2027, 2, 1))
+        crear_contrato(self.propiedad, self.admin, externo=True, modalidad=Modalidad.RENTA_TEMPORAL)
 
     def test_porcentaje_solo_con_administrador_externo_y_valores_permitidos(self):
         with self.assertRaises(IntegrityError), transaction.atomic():

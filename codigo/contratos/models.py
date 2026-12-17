@@ -71,6 +71,23 @@ class TipoContraparte(models.TextChoices):
     ADMINISTRADOR_EXTERNO = "administrador_externo", "Administrador externo"
 
 
+# La modalidad define con quién se firma: renta fija y anticresis con el inquilino, renta temporal con un
+# administrador externo. El tipo de contraparte no se elige, se deduce de la modalidad.
+CONTRAPARTE_POR_MODALIDAD = {
+    Modalidad.RENTA_FIJA: TipoContraparte.INQUILINO,
+    Modalidad.RENTA_TEMPORAL: TipoContraparte.ADMINISTRADOR_EXTERNO,
+    Modalidad.ANTICRESIS: TipoContraparte.INQUILINO,
+}
+
+
+def tipo_contraparte_de(modalidad):
+    """Tipo de contraparte que corresponde a la modalidad, o None si la modalidad no es válida."""
+    try:
+        return CONTRAPARTE_POR_MODALIDAD[Modalidad(modalidad)]
+    except ValueError:
+        return None
+
+
 PORCENTAJES_COMISION = (20, 25, 30)
 
 
@@ -117,6 +134,14 @@ class Contrato(models.Model):
                     & Q(inquilino__isnull=True)
                 ),
                 name="contrato_una_contraparte_segun_tipo",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    Q(modalidad__in=[Modalidad.RENTA_FIJA, Modalidad.ANTICRESIS])
+                    & Q(tipo_contraparte=TipoContraparte.INQUILINO)
+                )
+                | (Q(modalidad=Modalidad.RENTA_TEMPORAL) & Q(tipo_contraparte=TipoContraparte.ADMINISTRADOR_EXTERNO)),
+                name="contrato_contraparte_segun_modalidad",
             ),
             models.CheckConstraint(
                 condition=(
