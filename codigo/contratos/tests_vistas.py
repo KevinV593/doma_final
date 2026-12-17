@@ -93,12 +93,24 @@ class RegistrarContratoTests(ContratosVistaBase):
     def test_renta_temporal_va_con_administrador_externo(self):
         # Aunque llegue otro tipo en la petición, lo define la modalidad.
         self.client.post(self.u("registrar"), self.datos(modalidad="renta_temporal", tipo_contraparte="inquilino",
-                                                         contraparte="Gestora Andina"))
+                                                         contraparte="Gestora Andina", porcentaje_comision="25"))
         contrato = Contrato.objects.get()
         self.assertEqual(contrato.administrador_externo.nombre, "Gestora Andina")
         self.assertIsNone(contrato.inquilino)
         self.assertEqual(AdministradorExterno.objects.count(), 1)
         self.assertEqual(contrato.tipo_contraparte, "administrador_externo")
+        self.assertEqual(contrato.porcentaje_comision, 25)
+
+    def test_renta_temporal_exige_comision(self):
+        r = self.client.post(self.u("registrar"), self.datos(modalidad="renta_temporal", contraparte="Gestora Andina"))
+        self.assertContains(r, "Elige la comisión del administrador externo")
+        r = self.client.post(self.u("registrar"), self.datos(modalidad="renta_temporal", porcentaje_comision="22"))
+        self.assertContains(r, "Elige 20 %, 25 % o 30 %.")
+        self.assertFalse(Contrato.objects.exists())
+
+    def test_renta_fija_ignora_la_comision(self):
+        self.client.post(self.u("registrar"), self.datos(porcentaje_comision="30"))
+        self.assertIsNone(Contrato.objects.get().porcentaje_comision)
 
     def test_renta_fija_y_anticresis_van_con_inquilino(self):
         self.client.post(self.u("registrar"), self.datos(tipo_contraparte="administrador_externo"))

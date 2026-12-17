@@ -76,6 +76,8 @@ def crear_contrato(propiedad, admin, inicio=date(2026, 2, 1), fin=None, externo=
                    modalidad=None, porcentaje=None, nombre="Juan Pérez", **extra):
     if modalidad is None:
         modalidad = Modalidad.RENTA_TEMPORAL if externo else Modalidad.RENTA_FIJA
+    if porcentaje is None and modalidad == Modalidad.RENTA_TEMPORAL:
+        porcentaje = 20  # La renta temporal siempre lleva comisión.
     with transaction.atomic():
         datos = dict(
             propiedad=propiedad,

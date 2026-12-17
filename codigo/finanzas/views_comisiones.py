@@ -8,7 +8,7 @@ from django.urls import reverse
 from django.utils.formats import number_format
 from django.views.decorators.http import require_POST
 
-from contratos.models import PORCENTAJES_COMISION
+from contratos.models import PORCENTAJES_COMISION, Modalidad
 from propiedades.models import Propiedad
 from usuarios.models import Rol
 
@@ -38,7 +38,8 @@ def _url(nombre, propiedad, mes, **extra):
 
 
 def _propiedad(request):
-    propiedades = Propiedad.objects.order_by("codigo")
+    # Solo la renta temporal lleva administrador externo y, por lo tanto, comisión.
+    propiedades = Propiedad.objects.filter(contratos__modalidad=Modalidad.RENTA_TEMPORAL).distinct().order_by("codigo")
     codigo = request.GET.get("propiedad") or request.POST.get("propiedad")
     return propiedades, (get_object_or_404(propiedades, codigo=codigo) if codigo else propiedades.first())
 

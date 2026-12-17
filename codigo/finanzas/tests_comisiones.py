@@ -36,7 +36,7 @@ class ComisionesVistaTests(PruebaBase):
     def test_porcentaje_solo_20_25_30_y_solo_administrador(self):
         self.post("porcentaje", self.contrato.pk, porcentaje="15")
         self.contrato.refresh_from_db()
-        self.assertIsNone(self.contrato.porcentaje_comision)
+        self.assertEqual(self.contrato.porcentaje_comision, Decimal("20"))  # no cambia
         self.post("porcentaje", self.contrato.pk, porcentaje="25")
         self.contrato.refresh_from_db()
         self.assertEqual(self.contrato.porcentaje_comision, Decimal("25"))

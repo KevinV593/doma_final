@@ -99,6 +99,7 @@ def registrar_contrato(propiedad, datos, adjunto, usuario):
                 titularidad=propiedad.titularidad_vigente,
                 modalidad=datos["modalidad"],
                 tipo_contraparte=datos["tipo_contraparte"],
+                porcentaje_comision=datos.get("porcentaje_comision"),
                 fecha_inicio=datos["fecha_inicio"],
                 fecha_fin=datos["fecha_fin"],
                 registrado_por=usuario,
